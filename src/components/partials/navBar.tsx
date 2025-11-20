@@ -1,55 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import {  useState } from "react";
 import { AnimatePresence, motion, useAnimation } from "framer-motion";
 import Image from "next/image";
+import useTheme from "@/components/hooks/useTheme"; 
 
 /**
  * Navbar Component
  * ------------------------------------------------------
- * This component renders the main navigation bar for the iPhone 17 Pro showcase page.
- * Features:
- *  - Responsive navigation with animated expand/collapse behavior.
- *  - Animated SVG background with integrated content.
- *  - "Buy" and "Explore" buttons triggering animations for detailed product display.
- *  - Mobile-friendly with pointer-event handling.
- *  - framer-motion: For smooth animations of navbar, SVG, and content.
+ * This component controls:
+ *  - The main navigation bar.
+ *  - Theme toggling (light/dark).
+ *  - Animated expansion into a product showcase view.
+ *  - High-performance framer-motion transitions.
+ *
+ * It uses parent-provided handlers (e.g., onToggleColor) to
+ * sync external UI changes such as updating 3D model colors.
+ * 
+ * All animation is driven with Framer Motion’s useAnimation controllers
+ * for fine-grained control over transition sequences.
  * ------------------------------------------------------
  */
-export default function Navbar() {
-  const [showShape, setShowShape] = useState(false); // State to toggle expanded view
 
-  // Animation controllers
+type NavbarProps = {
+  // Parent callback to toggle model colors or other external UI effects
+  onToggleColor: () => void;
+};
+
+export default function Navbar({ onToggleColor }: NavbarProps) {
+  // Controls whether the expanded product showcase is visible
+  const [showShape, setShowShape] = useState(false);
+
+  // Theme values from custom hook
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
+  /** SVG icon path definitions for theme transition animation */
+  const sunCircle = "M400 566.667C492.047 566.667 566.667 492.047 566.667 400C566.667 307.953 492.047 233.333 400 233.333C307.953 233.333 233.333 307.953 233.333 400C233.333 492.047 307.953 566.667 400 566.667Z";
+
+  const moonPath =
+    "M420 450" +
+    "C530 450 630 365 630 270" +
+    "C420 330 340 200 430 0" +
+    "C320 0 170 140 200 250" +
+    "C200 350 320 450 420 450Z";
+
+  const sunRays = [
+    "M400 66.6667V133.333",
+    "M400 666.667V733.333",
+    "M133.333 400H66.6667",
+    "M733.333 400H666.667",
+    "M659.26 140.755L585.193 208.475",
+    "M140.739 140.755L214.806 208.475",
+    "M214.811 585.19L140.737 659.263",
+    "M659.26 659.243L585.193 585.17",
+  ];
+
+  /** Animation controllers for coordinated motion sequences */
   const navbarControls = useAnimation();
   const contentControls = useAnimation();
   const svgControls = useAnimation();
   const arrowControls = useAnimation();
-  const buyContentControls = useAnimation(); // Controls the product display inside SVG
+  const buyContentControls = useAnimation();
 
   /**
    * handleBuyClick
    * ------------------------------------------------------
-   * Triggered when the "Explore" button is clicked.
-   * Steps:
-   *  1. Shrinks the navbar and hides default content.
-   *  2. Moves the navbar and SVG downwards to reveal expanded area.
-   *  3. Animates the product showcase content and arrow into view.
+   * Expands the navbar downward into a fullscreen product
+   * showcase. Uses chained async animations to ensure each
+   * step completes before the next begins.
    */
   const handleBuyClick = async () => {
     if (!showShape) {
-      // Step 1: Shrink navbar & hide content
+      // Shrink navbar + fade out main content
       await Promise.all([
         navbarControls.start({ maxWidth: "10rem", transition: { duration: 0.7, ease: "easeInOut" } }),
         contentControls.start({ opacity: 0, y: -20, transition: { duration: 0.5 } }),
       ]);
 
-      // Step 2: Move navbar + SVG down
+      // Slide entire navbar down + reveal SVG
       await Promise.all([
         navbarControls.start({ y: "100vh", transition: { duration: 1, ease: "easeInOut" } }),
         svgControls.start({ y: "-20%", transition: { duration: 1, ease: "easeInOut" } }),
       ]);
 
-      // Step 3: Show Buy Content and arrow
+      // Reveal product content + arrow
       buyContentControls.start({ opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.3 } });
       arrowControls.start({ opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.5 } });
 
@@ -60,24 +95,21 @@ export default function Navbar() {
   /**
    * handleArrowClick
    * ------------------------------------------------------
-   * Triggered when the arrow button is clicked to collapse expanded view.
-   * Steps:
-   *  1. Hide the arrow and expanded content.
-   *  2. Reset navbar and SVG position.
-   *  3. Restore default navbar content and size.
+   * Collapses the product showcase and restores the navbar
+   * to its original location and size.
    */
   const handleArrowClick = async () => {
     // Hide arrow and product content
     await arrowControls.start({ opacity: 0, y: 20, transition: { duration: 0.3 } });
     await buyContentControls.start({ opacity: 0, y: -20, transition: { duration: 0.3 } });
 
-    // Reset navbar and SVG positions
+    // Move navbar back to top + reposition SVG shape
     await Promise.all([
       navbarControls.start({ y: 0, transition: { duration: 1, ease: "easeInOut" } }),
       svgControls.start({ y: "-175%", transition: { duration: 1.5, ease: "easeInOut" } }),
     ]);
 
-    // Restore navbar width and content visibility
+    // Restore navbar width + fade main content back in
     await Promise.all([
       navbarControls.start({ maxWidth: "72rem", transition: { duration: 0.7, ease: "easeInOut" } }),
       contentControls.start({ opacity: 1, y: 0, transition: { duration: 0.5 } }),
@@ -89,7 +121,7 @@ export default function Navbar() {
   return (
     <nav className={`fixed top-0 left-0 w-full z-500 transition-all duration-700 ${showShape ? "h-screen" : "h-auto"}`}>
       
-      {/* SVG Shape Background */}
+      {/* ---------- Animated SVG Background ---------- */}
       <motion.div
         className="absolute hidden lg:block top-0 left-1/2 -translate-x-1/2 w-[90%] pointer-events-none"
         initial={{ y: "-100%" }}
@@ -100,67 +132,54 @@ export default function Navbar() {
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-auto drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]"
         >
+          {/* Large curved background shape */}
           <path
             d="M1440 847C1440 872.863 1420.36 894.138 1395.19 896.733C1392.8 896.806 1390.46 896.893 1388.17 897C1323.01 900.037 1296.87 917.217 1284.84 961.766C1279.91 984.205 1259.92 1001 1236 1001H207C183.925 1001 164.501 985.369 158.738 964.118L158 965C146.535 918.778 121.343 900.677 56.9238 897.156L53.8262 897C50.6912 896.854 47.4658 896.742 44.1475 896.66C19.2909 893.762 9.83203e-07 872.634 0 847V0H1440V847Z"
-            fill="rgb(255, 255, 255)"
-            stroke="rgba(232, 232, 232,0.2)"
+            fill="var(--color-background)"
+            stroke="var(--color-border)"
           />
         </svg>
 
-        {/* Product showcase content inside SVG */}
+        {/* Product showcase (visible only when expanded) */}
         <AnimatePresence>
           {showShape && (
             <motion.div
-              className="absolute top-[20%] left-1/2 -translate-x-1/2 w-full max-w-7xl px-6 text-[var(--color-black)] z-400"
+              className="absolute top-[20%] left-1/2 -translate-x-1/2 w-full max-w-7xl px-6 text-[var(--text-primary)] z-400"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.7 } }}
               exit={{ opacity: 0, y: -20, transition: { duration: 0.5 } }}
             >
-              {/* Product main display */}
-              <div className=" max-w-7xl flex flex-col justify-center items-center p-6 rounded-2xl space-y-2 bg-[var(--color-white)]">
-                <h1 className="text-4xl ">iPhone 17 Pro</h1>
-                <Image
-                  src="/img/BuyImages/buyImg2.png"
-                  alt="iPhone 17 Pro"
-                  width={700}
-                  height={700}
-                />
-                <p className="text-xl font-semibold">From $1099 or $45.79/mo. for 24 mo.*</p>
-                <p className="text-sm opacity-90">Innovative design for ultimate performance and battery life.</p>
+              <div className="max-w-7xl flex flex-col justify-center items-center p-6 rounded-2xl space-y-2 bg-[var(--color-background)]">
+                
+                {/* Product Heading */}
+                <h1 className="text-4xl">iPhone 17 Pro</h1>
+
+                {/* Product Image */}
+                <Image src="/img/BuyImages/buyImg2.png" alt="iPhone 17 Pro" width={500} height={500} />
+
+                {/* Price Info */}
+                <p className="text-xl font-semibold text-[var(--text-secondary)]">
+                  From $1099 or $45.79/mo. for 24 mo.*
+                </p>
+
+                {/* Small description */}
+                <p className="text-sm opacity-90 text-[var(--text-secondary)]">
+                  Innovative design for ultimate performance and battery life.
+                </p>
+
+                {/* Buy Button */}
                 <button
-                  onClick={() => window.location.href = "/buy"}
-                  className="px-6 py-2 rounded-full font-semibold text-[var(--color-white)] mt-2 z-250
-                    bg-gradient-to-r from-[var(--color-yellow)] via-[var(--color-orange)] to-[var(--color-yellow)]
-                    bg-[length:200%_200%] bg-gradient-animate
-                    shadow-[0_0_15px_2px_rgba(255,140,0,0.4)]
-                    hover:shadow-[0_0_20px_4px_rgba(255,140,0,0.6)]
-                    hover:scale-105 
-                    transition-all duration-300
-                    backdrop-blur-md"
+                  onClick={() => (window.location.href = "/buy")}
+                  className="px-6 py-2 gradient-orange-btn bg-gradient-animate "
                 >
                   Buy Now
                 </button>
 
-                {/* Feature highlights */}
-                <div className="flex flex-row justify-center gap-4 mt-6">
-                  {[
-                    { img: null, mainTitle: '6.9″ or 6.3″', desc: 'Super Retina XDR display' },
-                    { img: '/img/BuyImages/iphone_17_promax_camera__.png', title: '48MP Pro Fusion camera system' },
-                    { img: '/img/BuyImages/chip_a19pro.png', title: 'A19 Pro chip with 6‑core GPU and Neural Accelerators' },
-                    { img: '/img/BuyImages/battery_.png', title: 'Up to 39 hours video playback' },
-                    { img: '/img/BuyImages/apple_intelligence.png', title: 'Apple Intelligence2' },
-                  ].map((item, index) => (
-                    <div key={index} className="flex-1 flex flex-col items-center text-center px-2">
-                      {item.img && <Image src={item.img} alt={item.title} width={50} height={50} className="rounded-xl mb-2" />}
-                      <p className="text-2xl font-bold">{item.mainTitle}</p>
-                      <p className="text-sm font-semibold">{item.title}</p>
-                      {item.desc && <p className="text-xs">{item.desc}</p>}
-                    </div>
-                  ))}
-                </div>
-
-                <p className="max-w-5xl mt-5 opacity-80 text-center text-sm hidden lg:block">
-                  The iPhone 17 Pro features a durable forged aluminum body, Ceramic Shield 2 for enhanced protection, and the powerful A19 Pro chip. Its 48MP Pro Fusion camera offers 8x optical-quality zoom and Dual Capture video, while Apple Intelligence tools make every experience smarter.
+                {/* Long description (desktop only) */}
+                <p className="max-w-5xl mt-5 opacity-80 text-center text-[var(--text-secondary)] text-sm hidden lg:block">
+                  The iPhone 17 Pro features a durable forged aluminum body, Ceramic Shield 2 for enhanced protection,
+                  and the powerful A19 Pro chip. Its 48MP Pro Fusion camera offers 8x optical-quality zoom and Dual
+                  Capture video, while Apple Intelligence tools make every experience smarter.
                 </p>
               </div>
             </motion.div>
@@ -168,50 +187,146 @@ export default function Navbar() {
         </AnimatePresence>
       </motion.div>
 
-      {/* Navbar container */}
+      {/* ---------- NAVBAR CORE CONTAINER ---------- */}
       <motion.div
         className="relative z-50 mx-auto w-full flex justify-center"
         animate={navbarControls}
         initial={{ maxWidth: "72rem", y: 0 }}
       >
         <motion.div
-          className="flex items-center justify-between mt-2.5 h-10 backdrop-blur-xl mx-3
-                    bg-gradient-to-r from-transparent via-[var(--color-white)]/10 to-transparent
-                    bg-[length:200%_200%] bg-gradient-animate-slow
-                   
-                    transition-all duration-900
-                    rounded-4xl p-7 lg:px-10 border border-[var(--color-white)]/20 shadow-2xl w-full"
+          className="flex items-center justify-between mt-2.5 h-10 backdrop-blur-xl 
+            bg-[var(--color-black)]/30
+            bg-gradient-to-r from-transparent via-white/15 to-transparent
+            bg-[length:200%_200%] bg-gradient-animate-slow
+            transition-all duration-900
+            rounded-4xl p-7 lg:pr-7 lg:pl-10 mx-3 border border-[var(--color-border)]/10 shadow-2xl w-full"
           animate={{ justifyContent: showShape ? "center" : "space-between" }}
         >
-          {/* Navbar content */}
+          
+          {/* ---------- NAVBAR CONTENT ---------- */}
           <motion.div animate={contentControls} className="flex items-center w-full justify-between">
             {!showShape && (
               <>
-                <span className="font-extrabold text-2xl drop-shadow-[0_0_12px_rgba(000,000,000,0.9)] transition-all duration-500 bg-[var(--color-white)]/90 bg-clip-text text-transparent">
+                {/* Brand Label */}
+                <span className="font-medium text-lg sm:text-2xl drop-shadow-[0_0_12px_rgba(000,000,000,0.9)]
+                transition-all duration-500 bg-[var(--color-white)]/90 bg-clip-text text-transparent tracking-tight">
                   iPhone 17 Pro
                 </span>
-                <div className="md:flex gap-3">
+
+                {/* Right-side action buttons */}
+                <div className="flex gap-3 items-center justify-end md:justify-start">
+                  
+                  {/* ---------- THEME TOGGLE BUTTON ---------- */}
+                  <button
+                    onClick={() => {
+                      toggleTheme();      // Update theme mode
+                      onToggleColor();    // Sync external color (e.g., 3D phone model)
+                    }}
+                    className="relative rounded-full transition hover:scale-110"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.svg
+                        key={isDark ? "sun" : "moon"}
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 800 800"
+                        className="w-9 h-9"
+                        initial={{
+                          rotate: isDark ? 10 : -20,
+                          scale: isDark ? 0.8 : 0.9,
+                          opacity: 0,
+                        }}
+                        animate={{
+                          rotate: 0,
+                          scale: isDark ? 1 : 1.1,
+                          opacity: 1,
+                          y: isDark ? 0 : 8,
+                        }}
+                        exit={{
+                          rotate: isDark ? 90 : -10,
+                          scale: 0.8,
+                          opacity: 0,
+                          y: isDark ? -4 : 4,
+                        }}
+                        transition={{ duration: 0.6, ease: "easeInOut" }}
+                      >
+
+                        {/* SVG gradient definitions */}
+                        <defs>
+                          <linearGradient id="sunGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#FFC107" />
+                            <stop offset="100%" stopColor="#FF6D00" />
+                          </linearGradient>
+
+                          <linearGradient id="moonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#2196F3" />
+                            <stop offset="100%" stopColor="#0D47A1" />
+                          </linearGradient>
+
+                          {/* Soft glow shadow */}
+                          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feDropShadow
+                              dx="0"
+                              dy="0"
+                              stdDeviation="50"
+                              floodColor={isDark ? "#FF6D00" : "#2196F3"}
+                              floodOpacity="0.6"
+                            />
+                          </filter>
+                        </defs>
+
+                        {/* Main Sun/Moon shape */}
+                        <motion.path
+                          d={isDark ? sunCircle : moonPath}
+                          stroke={`url(#${isDark ? "sunGradient" : "moonGradient"})`}
+                          strokeWidth="60"
+                          fill="none"
+                          strokeLinecap="round"
+                          filter="url(#shadow)"
+                          animate={isDark ? { scale: [1, 1.02, 1] } : {}}
+                          transition={{
+                            duration: 3,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          }}
+                        />
+
+                        {/* Animated sun rays */}
+                        {sunRays.map((d, i) => (
+                          <motion.path
+                            key={i}
+                            d={d}
+                            stroke="#FFC107"
+                            strokeWidth="25"
+                            strokeLinecap="round"
+                            initial={{ opacity: isDark ? 1 : 0 }}
+                            animate={{
+                              opacity: isDark ? [2, 1, 2] : 0,
+                              scale: isDark ? [1.1, 1.2, 1] : 1,
+                            }}
+                            transition={{
+                              duration: 2,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: i * 0.7,
+                            }}
+                          />
+                        ))}
+                      </motion.svg>
+                    </AnimatePresence>
+                  </button>
+
+                  {/* Explore → triggers fullscreen expansion */}
                   <button
                     onClick={handleBuyClick}
-                    className="hidden lg:flex px-5 py-1 border-2 font-bold border-[var(--color-white)]/70 text-[var(--color-white)] rounded-full 
-                      hover:bg-[var(--color-white)] hover:text-[var(--color-black)] 
-                      hover:shadow-[0_0_20px_2px_rgba(255,255,255,0.5)] 
-                      shadow-[0_0_20px_2px_rgba(0,0,0,0.1)] 
-                      transition-all duration-300 hover:scale-105
-                      drop-shadow-[0_0_12px_rgba(000,000,000,0.5)]"
+                    className="hidden lg:flex px-5 py-1 white-static-btn"
                   >
                     Explore
                   </button>
 
+                  {/* Buy anchor link */}
                   <a
                     href="#explore"
-                    className="relative px-5 py-1 rounded-full text-[var(--color-white)] font-semibold 
-                      bg-gradient-to-r from-[var(--color-yellow)] via-[var(--color-orange)] to-[var(--color-yellow)]
-                      bg-[length:200%_200%] bg-gradient-animate
-                      shadow-[0_0_15px_2px_rgba(255,140,0,0.4)]
-                      hover:shadow-[0_0_15px_4px_rgba(255,140,0,0.5)]
-                      hover:scale-105 
-                      transition-all duration-300"
+                    className="relative px-5 py-1 gradient-orange-btn bg-gradient-animate"
                   >
                     Buy
                   </a>
@@ -222,7 +337,7 @@ export default function Navbar() {
         </motion.div>
       </motion.div>
 
-      {/* Arrow button to collapse expanded content */}
+      {/* ---------- Collapse Arrow (only visible in expanded view) ---------- */}
       {showShape && (
         <motion.div
           animate={arrowControls}

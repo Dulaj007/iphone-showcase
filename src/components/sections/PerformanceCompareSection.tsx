@@ -1,6 +1,17 @@
-
 import React, { useState } from "react";
 
+/** 
+ * Interfaces to define the structure of the data.
+ * --------------------------------------------------
+ * ComparisonItem:
+ *  - Represents a single performance metric (CPU, GPU, video hours, etc.)
+ *  - label: short prefix text (e.g., "Up to")
+ *  - value: metric value (e.g., "50% faster")
+ *  - desc: description or context for the value
+ * 
+ * ModelData:
+ *  - A mapping of iPhone model names to an array of ComparisonItems
+ */
 interface ComparisonItem {
   label: string;
   value: string;
@@ -14,15 +25,14 @@ interface ModelData {
 /** 
  * PerformanceCompareSection Component
  * --------------------------------------------------
- * This section allows users to compare the performance metrics 
- * of various iPhone models, including CPU, GPU, and video playback hours.
- * Users can select a model from the dropdown to view a responsive 
- * comparison grid of performance statistics. 
- * All colors and styles use CSS variables for theme consistency 
- * 
+ * Purpose:
+ *  - Displays a performance comparison section for different iPhone models.
+ *  - Users can select a model from a dropdown and view relevant performance metrics.
+ *  - Includes a responsive grid layout with CPU, GPU, and battery/video performance stats.
+ *  - Styling uses CSS variables to ensure theme consistency (dark/light mode).
  */
-
 export default function PerformanceCompareSection() {
+  /** --------------------------- Data Source --------------------------- */
   const data: ModelData = {
     "iPhone 13": [
       { label: "Up to", value: "40% faster", desc: "6-core CPU" },
@@ -74,33 +84,50 @@ export default function PerformanceCompareSection() {
     ],
   };
 
+  /** --------------------------- State --------------------------- */
+  // Track the currently selected iPhone model
   const [selectedModel, setSelectedModel] = useState<keyof typeof data>("iPhone 13");
+
+  // Retrieve the comparison metrics for the currently selected model
   const comparisons = data[selectedModel];
 
+  /** --------------------------- Render Component --------------------------- */
   return (
-    <section className="flex relative justify-center items-center  bg-gradient-to-r from-transparent via-[var(--color-black)] to-transparent  text-[var(--color-text)] py-16 px-4">
-      <div className="w-full max-w-6xl bg-gradient-to-b from-[var(--color-bg-secondary)] to-[var(--color-black)] rounded-3xl p-15 text-center md:text-left transition-all duration-300">
-        {/* Dropdown */}
+    <section className="flex relative justify-center items-center bg-[var(--color-background)] text-[var(--color-text)] py-16 px-4">
+      
+      {/* ---------- Container for Dropdown and Comparison Grid ---------- */}
+      <div className="w-full my-20 max-w-6xl bg-gradient-to-b from-[var(--color-surface-alt)] to-transparent rounded-3xl p-15 text-center md:text-left transition-all duration-300">
+        
+        {/* ---------- Dropdown Selection ---------- */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-start gap-4 mb-10">
-          <span className="text-[var(--color-text-muted)] text-sm font-semibold">Compare with</span>
+          {/* Label for dropdown */}
+          <span className="closerLook-title">Compare with</span>
+
+          {/* Model Selection Dropdown */}
           <select
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value as keyof typeof data)}
-            className="bg-[var(--color-bg-secondary)] border font-semibold border-gray-700 rounded-full px-5 py-2 text-sm focus:outline-none text-[var(--color-text)]"
+            className="border bg-[var(--color-surface-alt)] rounded-full px-5 py-2 text-sm focus:outline-none closerLook-title"
           >
+            {/* Dynamically populate options based on keys in data */}
             {Object.keys(data).map((model) => (
               <option key={model}>{model}</option>
             ))}
           </select>
         </div>
 
-        {/* Comparison grid */}
+        {/* ---------- Comparison Grid ---------- */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 text-left md:text-left">
           {comparisons.map((item, index) => (
             <div key={index}>
-              <p className="text-[var(--color-text-muted)] font-semibold text-sm mb-1">{item.label}</p>
-              <h3 className="text-xl font-bold mb-1 text-[var(--color-white)]">{item.value}</h3>
-              <p className="text-[var(--color-text-muted)] font-semibold text-lg leading-tight pr-0 lg:pr-10">{item.desc}</p>
+              {/* Metric Label */}
+              <p className="desc-text mb-1">{item.label}</p>
+
+              {/* Metric Value */}
+              <h3 className="sub-title-text">{item.value}</h3>
+
+              {/* Metric Description */}
+              <p className="desc-text-static pr-0 lg:pr-10">{item.desc}</p>
             </div>
           ))}
         </div>

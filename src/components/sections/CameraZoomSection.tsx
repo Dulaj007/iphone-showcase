@@ -6,22 +6,25 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 /**
  * CameraResSection Component
  * -------------------------------------------------- 
- * Zoom Option Type Definition
- * Represents a single zoom option with associated image and zoom level.
- * 
+ * Type Definition: ZoomOption
+ * Defines the structure for each zoom option, including:
+ *  - label: Display text for UI
+ *  - value: Unique identifier for internal comparison
+ *  - imagePath: Reference to the zoom preview image
+ *  - zoomLevel: Text representing zoom magnification
  * -------------------------------------------------- */
 type ZoomOption = {
-  label: string;       // Display label for the zoom (e.g., "200 mm")
-  value: string;       // Unique value identifier (e.g., "200mm")
-  imagePath: string;   // Path to the image to display
-  zoomLevel: string;   // Zoom level text (e.g., "8x")
+  label: string;       // Descriptive name shown in buttons
+  value: string;       // Internal unique key representing zoom
+  imagePath: string;   // URL to zoom preview image
+  zoomLevel: string;   // Human‑readable zoom indicator
 };
 
 /* =========================================================
    Zoom Options Configuration
    ---------------------------------------------------------
-   List of all available zoom levels with corresponding 
-   image paths and zoom text.
+   Each option represents a camera focal length and includes
+   the corresponding preview image and zoom ratio label.
    ========================================================= */
 const zoomOptions: ZoomOption[] = [
   { label: '200 mm', value: '200mm', imagePath: '/img/zoom/200mm__c8kya18imsqe_large.jpg', zoomLevel: '8x' },
@@ -36,34 +39,46 @@ const zoomOptions: ZoomOption[] = [
 
 /* =========================================================
    Initial Zoom Selection
+   ---------------------------------------------------------
+   The component defaults to the first zoom option.
    ========================================================= */
 const initialZoom = zoomOptions[0];
 
 /* =========================================================
-   CameraShowcase Component
+   CameraZoomSection Component
    ---------------------------------------------------------
-   Main component to showcase camera zoom options with 
-   animated image transitions and responsive zoom buttons.
+   A complete interactive zoom showcase with:
+    - Fade transition images
+    - Scrollable mobile zoom selector
+    - Animated active states using Framer Motion
    ========================================================= */
 export default function CameraZoomSection() {
-  // --- State Management ---
+  // Current selected zoom option
   const [currentZoom, setCurrentZoom] = useState<ZoomOption>(initialZoom);
+
+  // Previous zoom option used for cross‑fade animation
   const [previousZoom, setPreviousZoom] = useState<ZoomOption | null>(null);
+
+  // Tracks whether fade animation is in progress
   const [isTransitioning, setIsTransitioning] = useState(false);
+
+  // Ref used to control horizontal scrolling for mobile UI
   const scrollRef = useRef<HTMLDivElement>(null);
 
   /* =========================================================
      Handle Zoom Change
      ---------------------------------------------------------
-     Updates the current zoom selection and triggers fade
-     animation for the previous image.
+     - Prevents redundant state updates
+     - Saves previous zoom for fade animation
+     - Triggers fade transition
      ========================================================= */
   const handleZoomChange = useCallback(
     (newZoom: ZoomOption) => {
-      if (newZoom.value === currentZoom.value) return;
-      setPreviousZoom(currentZoom);
-      setCurrentZoom(newZoom);
-      setIsTransitioning(true);
+      if (newZoom.value === currentZoom.value) return; // Ignore if already active
+
+      setPreviousZoom(currentZoom); // Store previous image for fade‑out
+      setCurrentZoom(newZoom);      // Apply new zoom
+      setIsTransitioning(true);     // Enable animation state
     },
     [currentZoom]
   );
@@ -71,24 +86,27 @@ export default function CameraZoomSection() {
   /* =========================================================
      Transition Cleanup
      ---------------------------------------------------------
-     Clears previous image after animation duration.
+     Ensures old images are removed after fade animation
+     to prevent stacking in the DOM.
      ========================================================= */
   useEffect(() => {
     if (isTransitioning) {
       const timer = setTimeout(() => {
         setPreviousZoom(null);
         setIsTransitioning(false);
-      }, 800);
+      }, 800); // Duration matches animation
+
       return () => clearTimeout(timer);
     }
   }, [isTransitioning]);
 
+  // Extract text for the zoom level indicator
   const zoomLevelText = currentZoom.zoomLevel;
 
   /* =========================================================
-     Scroll Controls for Mobile
+     Scroll Controls (Mobile)
      ---------------------------------------------------------
-     Smoothly scrolls zoom button container left or right.
+     Allows smooth horizontal navigation of zoom buttons.
      ========================================================= */
   const scrollLeft = () => {
     scrollRef.current?.scrollBy({ left: -100, behavior: 'smooth' });
@@ -99,17 +117,17 @@ export default function CameraZoomSection() {
   };
 
   return (
-    <section className="flex relative h-auto py-5 items-center justify-center bg-[var(--color-black)]">
-      <div className="relative w-full max-w-5xl flex flex-col items-center justify-between">
+    <section className="flex relative h-auto items-center justify-center bg-[var(--color-background)]">
+      <div className="relative w-full max-w-5xl sm:mt-20 flex flex-col items-center justify-between">
 
         {/* =====================================================
            Image Display Section
            -----------------------------------------------------
-           Shows current zoom image with fade transition for 
-           previous image.
+           Displays the current zoom image and cross‑fades
+           the previous one using Framer Motion.
            ===================================================== */}
-        <div className="relative w-[90%] sm:w-[85%] md:w-[80%] h-[40vh] sm:h-[65vh] md:h-[70vh] overflow-hidden mb-10 rounded-2xl shadow-lg">
-          {/* Base (new) image */}
+        <div className="relative w-[90%] sm:w-[85%] md:w-[80%] h-[40vh] sm:h-[65vh] md:h-[70vh] overflow-hidden mb-10 rounded-2xl shadow-[0_20px_40px_-10px_var(--color-black)]">
+          {/* Base (current) image */}
           <Image
             key={currentZoom.imagePath + '_base'}
             src={currentZoom.imagePath}
@@ -120,7 +138,7 @@ export default function CameraZoomSection() {
             priority
           />
 
-          {/* Fading previous image */}
+          {/* Fade‑out image overlay */}
           {previousZoom && (
             <motion.div
               key={previousZoom.imagePath + '_fadeout'}
@@ -144,17 +162,18 @@ export default function CameraZoomSection() {
         {/* =====================================================
            Zoom Button Section
            -----------------------------------------------------
-           Includes desktop horizontal buttons and mobile 
-           scrollable buttons with animated active toggle.
+           Renders zoom buttons for both desktop (static row)
+           and mobile (scrollable).
+           Includes animated active highlight background.
            ===================================================== */}
         <div className="relative text-center w-full max-w-3xl">
 
-          {/* Desktop view (hidden on mobile) */}
-          <div className="hidden md:flex relative bg-[var(--color-white)]/60 rounded-full p-1.5 backdrop-blur-md shadow-2xl justify-center">
-            {/* Active background animation */}
+          {/* Desktop Zoom Selector */}
+          <div className="hidden md:flex relative bg-[var(--color-surface-alt)] rounded-full p-1.5 backdrop-blur-md shadow-[0_20px_40px_-10px_var(--color-black)] justify-center">
+            {/* Sliding active background */}
             <motion.div
               layoutId="active-bg"
-              className="absolute top-1 left-1 bottom-1 bg-[var(--color-white)] rounded-full shadow-lg"
+              className="absolute  top-1 left-1 bottom-1 bg-[var(--color-white)] rounded-full shadow-lg"
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               style={{ width: `${100 / zoomOptions.length}%` }}
               animate={{
@@ -162,8 +181,8 @@ export default function CameraZoomSection() {
               }}
             />
 
-            {/* Zoom option buttons */}
-            <div className="relative flex space-x-4">
+            {/* Zoom buttons */}
+            <div className="relative flex space-x-4 ">
               {zoomOptions.map((option) => {
                 const isActive = currentZoom.value === option.value;
                 return (
@@ -171,7 +190,7 @@ export default function CameraZoomSection() {
                     key={option.value}
                     onClick={() => handleZoomChange(option)}
                     className={`relative px-3 py-1 text-sm font-medium rounded-full transition-all duration-300 min-w-[80px]
-                      ${isActive ? 'text-black' : 'text-[var(--color-white)]/70 hover:text-[var(--color-white)]'}`}
+                      ${isActive ? 'text-[var(--color-black)]' : 'text-[var(--color-accent)]/70 hover:text-[var(--color-accent)]'}`}
                   >
                     {option.label}
                   </button>
@@ -180,23 +199,23 @@ export default function CameraZoomSection() {
             </div>
           </div>
 
-          {/* Mobile view (scrollable buttons) */}
+          {/* Mobile Scrollable Zoom Selector */}
           <div className="flex md:hidden items-center justify-center px-3 w-full">
-            {/* Left arrow */}
+            {/* Scroll left button */}
             <button
               onClick={scrollLeft}
-              className="text-[var(--color-white)]/70 hover:text-[var(--color-white)] transition-colors"
+              className="text-[var(--color-accent)]/70 hover:text-[var(--color-accent)] transition-colors"
             >
               <ChevronLeft size={22} />
             </button>
 
-            {/* Scrollable buttons container */}
+            {/* Scroll container */}
             <div
               ref={scrollRef}
-              className="relative flex overflow-x-hidden bg-[var(--color-white)]/60 rounded-full p-1.5 backdrop-blur-md shadow-2xl mx-2"
+              className="relative flex overflow-x-hidden bg-[var(--color-surface-alt)] rounded-full p-1.5 backdrop-blur-md shadow-[0_20px_40px_-10px_var(--color-black)] mx-2"
               style={{ scrollBehavior: 'smooth' }}
             >
-              {/* Active background */}
+              {/* Active indicator background */}
               <motion.div
                 layoutId="active-bg-mobile"
                 className="absolute top-1 left-1 bottom-1 bg-[var(--color-white)] rounded-full shadow-lg"
@@ -207,7 +226,7 @@ export default function CameraZoomSection() {
                 }}
               />
 
-              {/* Zoom option buttons */}
+              {/* Zoom buttons */}
               {zoomOptions.map((option) => {
                 const isActive = currentZoom.value === option.value;
                 return (
@@ -215,7 +234,7 @@ export default function CameraZoomSection() {
                     key={option.value}
                     onClick={() => handleZoomChange(option)}
                     className={`relative z-10 flex-shrink-0 px-3 py-1 text-sm font-medium rounded-full min-w-[80px] mx-0.5
-                      ${isActive ? 'text-black' : 'text-[var(--color-white)]/70 hover:text-[var(--color-white)]'}`}
+                      ${isActive ? 'text-[var(--color-black)]' : 'text-[var(--color-accent)]/70 hover:text-[var(--color-accent)]'}`}
                   >
                     {option.label}
                   </button>
@@ -223,17 +242,17 @@ export default function CameraZoomSection() {
               })}
             </div>
 
-            {/* Right arrow */}
+            {/* Scroll right button */}
             <button
               onClick={scrollRight}
-              className="text-[var(--color-white)]/70 hover:text-[var(--color-white)] transition-colors"
+              className="text-[var(--color-accent)]/70 hover:text-[var(--color-accent)] transition-colors"
             >
               <ChevronRight size={22} />
             </button>
           </div>
 
-          {/* Zoom level display */}
-          <div className="mt-3 text-[var(--color-white)]/80 text-base font-medium">
+          {/* Zoom level text */}
+          <div className="mt-8 text-[var(--text-primary)]/80 text-base font-medium">
             {zoomLevelText}
           </div>
         </div>
