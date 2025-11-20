@@ -128,7 +128,7 @@ export default function CloserLookSection() {
   );
 
   // State management
-  const [model, setModel] = useState("/models/iphone17Org.glb"); // Current 3D model path
+  const [model, setModel] = useState("/models/iphone17org.glb"); // Current 3D model path
   const [expandedSection, setExpandedSection] = useState<"colors" | "aluminum" | "vapor" | "Shield" | "display" | "Camera" | "Action" | null>(null); // Expanded panel
   const [selectedColor, setSelectedColor] = useState<"white" | "orange">("orange"); // Currently selected color
   const [isMobile, setIsMobile] = useState(false); // Mobile screen detection
@@ -165,7 +165,7 @@ export default function CloserLookSection() {
       setModel("/models/iphone17.glb");
       setSelectedColor("white");
     } else {
-      setModel("/models/iphone17Org.glb");
+      setModel("/models/iphone17org.glb");
       setSelectedColor("orange");
     }
   };
