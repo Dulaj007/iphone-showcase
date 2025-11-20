@@ -5,88 +5,126 @@ import { motion } from "framer-motion";
 /** 
  * NormalCarouselCameraSection Component
  * --------------------------------------------------
- * A responsive Carousel section showcasing the iPhone Main camera system.
+ * A responsive carousel showcasing the iPhone Main camera system.
+ * Features:
+ * - Horizontal sliding carousel with smooth transition
+ * - Clickable slides to navigate
+ * - Next/Previous arrow buttons
+ * - Dot navigation for quick access to slides
+ * - Fully responsive with dynamic aspect ratios
+ * - Text with HTML highlighting for key points
  */
 
 const slides = [
-  { img: "/img/CameraSider/sld1.jpg", text: "Low-light photography and Night mode. Capture sharp, detailed, bright images with natural colors, even when it’s dark." },
-  { img: "/img/CameraSider/sld2.jpg", text: "All 48MP rear cameras. Pro Fusion cameras capture more detailed images at every zoom range and light level." },
-  { img: "/img/CameraSider/sld3.jpg", text: "Ultra Wide camera. Capture powerful perspectives with mesmerizing macro photos and dramatic wide-angle shots." },
-  { img: "/img/CameraSider/sld4.jpg", text: "Latest-generation Photographic Styles. Choose from different preset styles, including the new Bright option, to customize the tone, color, and look of your photos." },
-  { img: "/img/CameraSider/sld5.jpg", text: "Clean Up. Remove unwanted objects, people, and background distractions from your photos." },
+  {
+    img: "/img/CameraSider/sld1.jpg",
+    text: "<span class='text-[var(--text-accent)]'>Low-light photography and Night mode. </span>Capture sharp, detailed, bright images with natural colors, even when it’s dark."
+  },
+  {
+    img: "/img/CameraSider/sld2.jpg",
+    text: "<span class='text-[var(--text-accent)]'>All 48MP rear cameras.</span> Pro Fusion cameras capture more detailed images at every zoom range and light level."
+  },
+  {
+    img: "/img/CameraSider/sld3.jpg",
+    text: "<span class='text-[var(--text-accent)]'>Ultra Wide camera.</span> Capture powerful perspectives with mesmerizing macro photos and dramatic wide-angle shots."
+  },
+  {
+    img: "/img/CameraSider/sld4.jpg",
+    text: "Latest-generation Photographic Styles. Choose from different preset styles, including the <span class='text-[var(--text-accent)]'> new Bright option,</span> to customize the tone, color, and look of your photos."
+  },
+  {
+    img: "/img/CameraSider/sld5.jpg",
+    text: "<span class='text-[var(--text-accent)]'>Clean Up.</span> Remove unwanted objects, people, and background distractions from your photos."
+  },
 ];
 
 export default function NormalCarouselCameraSection() {
+  // State to track the current active slide
   const [current, setCurrent] = useState(0);
 
-  // Navigate to next slide
+  /** 
+   * Navigate to the next slide in the carousel.
+   * Loops back to the first slide when reaching the end.
+   */
   const handleNext = () => {
     setCurrent((prev) => (prev + 1) % slides.length);
   };
 
-  // Navigate to previous slide
+  /** 
+   * Navigate to the previous slide in the carousel.
+   * Loops to the last slide if currently on the first slide.
+   */
   const handlePrev = () => {
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
   return (
-    <section className="w-full relative bg-[var(--color-black)] text-[var(--color-text)] py-20 overflow-hidden">
+    <section className="w-full relative bg-[var(--color-background)] py-20 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6 md:px-8 my-10">
         {/* Section Heading */}
-        <h2 className="text-3xl md:text-4xl font-semibold mb-8 text-left text-[var(--color-white)]">
+        <h2 className="title-text-secondary mb-5 text-left">
           Pro results down to the pixel.
         </h2>
 
-        {/* SLIDER CONTAINER */}
+        {/* Slider Container */}
         <div className="relative">
           <motion.div
+            // Horizontal flex container for slides with smooth transition
             className="flex transition-transform duration-700 ease-in-out cursor-pointer"
-            style={{ transform: `translateX(calc(-${current * 70}%))` }}
+            style={{ transform: `translateX(calc(-${current * 85}%))` }}
           >
             {slides.map((slide, index) => (
               <div
                 key={index}
-                className="flex-shrink-0 w-[70%] md:w-[70%] mx-[1.5%] rounded-3xl overflow-hidden relative"
+                className="flex-shrink-0 w-[80%] md:w-[80%] mx-3 relative"
+                // Clicking a slide sets it as the current slide
                 onClick={() => setCurrent(index)}
               >
-                <div className="relative w-full aspect-[4/3]">
+                {/* Image container with responsive aspect ratio */}
+                <div className="relative w-full aspect-[3/3] sm:aspect-[4/3]">
                   <Image
                     src={slide.img}
                     alt={`slide-${index}`}
                     fill
-                    className="object-cover rounded-3xl"
+                    className="object-cover rounded-3xl shadow-[0_20px_40px_-10px_var(--color-black)]"
                   />
                 </div>
-                <p className="mt-4 text-base md:text-lg leading-relaxed text-[var(--color-white)] font-semibold">
-                  {slide.text}
-                </p>
+                {/* Slide description with HTML highlights */}
+                <p
+                  className="my-8 mx-5 desc-text-static"
+                  dangerouslySetInnerHTML={{ __html: slide.text }}
+                />
               </div>
             ))}
           </motion.div>
 
-          {/* NEXT / PREV BUTTONS */}
+          {/* Previous Slide Button */}
           <button
             onClick={handlePrev}
-            className="absolute right-14 bg-[var(--color-white)]/20 hover:bg-[var(--color-white)]/40 text-[var(--color-white)] rounded-full w-10 h-10 flex items-center justify-center"
+            className="absolute text-2xl right-14 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)] rounded-full w-10 h-10 flex items-center justify-center transition transform duration-300 cursor-pointer"
           >
             ‹
           </button>
+
+          {/* Next Slide Button */}
           <button
             onClick={handleNext}
-            className="absolute right-2 bg-[var(--color-white)]/20 hover:bg-[var(--color-white)]/40 text-[var(--color-white)] rounded-full w-10 h-10 flex items-center justify-center"
+            className="absolute text-2xl right-2 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)] rounded-full w-10 h-10 flex items-center justify-center transition transform duration-300 cursor-pointer"
           >
             ›
           </button>
         </div>
 
-        {/* DOTS NAVIGATION */}
+        {/* Dot Navigation */}
         <div className="flex justify-center mt-6 space-x-2">
           {slides.map((_, index) => (
             <button
               key={index}
               onClick={() => setCurrent(index)}
-              className={`w-3 h-3 rounded-full transition ${
-                current === index ? "bg-[var(--color-white)]" : "bg-[var(--color-white)]/30"
+              className={`w-3 h-3 cursor-pointer rounded-full transition ${
+                current === index
+                  ? "bg-[var(--color-accent)] scale-135"
+                  : "bg-[var(--color-foreground)]/30 scale-100"
               }`}
             />
           ))}

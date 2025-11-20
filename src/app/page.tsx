@@ -1,47 +1,111 @@
-"use client";
+"use client"; // This file is a client-side React component (Next.js 13+ feature)
 
-import { useRef, useEffect } from "react";
+// React imports
+import { useRef, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import Lenis from "@studio-freight/lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Stats from "stats.js";
-import HeroCanvas from "@/components/3d/HeroCanvas";
-import GlowHeroSection from "@/components/sections/GlowHeroSection";
-import IntroductionSection from "@/components/sections/IntroductionSection";
 
-import ScrollVideoSection from "@/components/sections/ScrollVideoSection";
+// Third-party libraries
+import Lenis from "@studio-freight/lenis"; // Smooth scrolling library
+import { gsap } from "gsap"; // Animation library
+import { ScrollTrigger } from "gsap/ScrollTrigger"; // GSAP plugin for scroll-based animations
+import Stats from "stats.js"; // FPS and performance monitoring
+
+// 🧩 Sections import
+// These are React components representing different sections of the page
+import IntroductionSection from "@/components/sections/IntroductionSection";
+import HighlightsSection from "@/components/sections/HighlightsSection";
+import AluminumunibodySection from "@/components/sections/AluminumunibodySection";
+import CloserLookSection from "@/components/3d/CloserLookSection";
+import NormalCarouselNewLookSection from "@/components/sections/NormalCarouselNewLookSection";
+import BuyInfoSection from "@/components/sections/BuyInfoSection";
+import EnvironmentSection from "@/components/sections/EnvironmentSection";
+import CameraZoomSection from "@/components/sections/CameraZoomSection";
+import AccessoriesSection from "@/components/sections/AccessoriesSection";
 import MainCameraSection from "@/components/sections/MainCameraSection";
 import VideoQualitySection from "@/components/sections/VideoQualitySection";
 import VideoQualityMobileSection from "@/components/sections/VideoQualityMobileSection";
+import NormalCarouselCameraSection from "@/components/sections/NormalCarouselCameraSection";
+import CameraResSection from "@/components/sections/CameraResSection";
+import SelfieCameraSection from "@/components/sections/SelfieCameraSection";
+import PowerSection from "@/components/sections/PowerSection";
+import BatteryLifeSection from "@/components/sections/BatteryLifeSection";
+import AllOnIphoneSection from "@/components/sections/AllOnIphoneSection";
+import NormalCarouselVideoSection from "@/components/sections/NormalCarouselVideoSection";
+import PerformanceCompareSection from "@/components/sections/PerformanceCompareSection";
+import WorthUpgradeSection from "@/components/sections/WorthUpgradeSection";
 
+// Custom hooks and partial components
+import Navbar from "@/components/partials/navBar";
 
 // ✅ Lazy-loaded heavy components
-const PhoneAnimation = dynamic(() => import("@/components/3d/HeroCanvas"), { ssr: false });
-const TestSection = dynamic(() => import("@/components/sections/GlowHeroSection"));
-const IntroSection = dynamic(() => import("@/components/sections/IntroductionSection"));
-const IntroducingSection = dynamic(() => import("@/components/sections/introducingSection"));
-const ProductFeatures = dynamic(() => import("@/components/sections/productFeatures"));
-const HighlightsSection = dynamic(() => import("@/components/sections/HighlightsSection"));
-const CameraVideoSection = dynamic(() => import("@/components/sections/ScrollVideoSection"));
-const CameraVideoInfoSection = dynamic(() => import("@/components/sections/VideoQualitySection"));
-const SelfieCameraSection = dynamic(() => import("@/components/sections/SelfieCameraSection"));
-const BatteryLifeSection = dynamic(() => import("@/components/sections/BatteryLifeSection"));
-const PerformanceCompareSection = dynamic(() => import("@/components/sections/PerformanceCompareSection"));
+// These components are dynamically imported for performance optimization (no SSR)
+const HeroCanvas = dynamic(() => import("@/components/3d/HeroCanvas"), { ssr: false });
+const GlowHeroSection = dynamic(() => import("@/components/sections/GlowHeroSection"), { ssr: false });
 const Starfield = dynamic(() => import("@/components/bg/Starfield"), { ssr: false });
-const CameraResSection = dynamic(() => import("@/components/sections/CameraResSection"));
-const NormalCarouselCameraSection = dynamic(() => import("@/components/sections/NormalCarouselCameraSection"));
-const CloserLook = dynamic(() => import("@/components/3d/CloserLook"), { ssr: false });
-const CameraShowSection = dynamic(() => import("@/components/sections/MainCameraSection"));
-const ShapePage = dynamic(() => import("@/components/sections/ShapePage"));
 
-// ✅ Register GSAP plugin
+// ✅ Constants for styling and positioning
+const ORANGE_COLOR = "#C05D24"; // Dark mode primary color
+const LIGHT_COLOR = "#cccccc"; // Light mode primary color
+
+// Font size constants for different devices
+const FONT_DESKTOP = 1.4;
+const FONT_TABLET = 0.7;
+const FONT_MOBILE = 0.3;
+
+// 3D Hero position constants for different devices
+const POSITION_DESKTOP: [number, number, number] = [0, 0.2, -3];
+const POSITION_TABLET: [number, number, number] = [0, -0.1, -3];
+const POSITION_MOBILE: [number, number, number] = [0, -0.2, -3];
+
+// ✅ Register GSAP plugin globally
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * HomePage Component
+ * ---------------------------------------------------
+ * This is the main page component that renders the iPhone landing page.
+ * It includes smooth scrolling, GSAP scroll-triggered animations,
+ * responsive Hero section, dynamic loading for heavy components,
+ * FPS monitoring with Stats.js, and theme management.
+ */
 export default function HomePage() {
-  const statsRef = useRef<Stats | null>(null);
+  const statsRef = useRef<Stats | null>(null); // Ref to store Stats.js instance
+ 
+  const [THEME_COLOR, setThemeColor] = useState<typeof ORANGE_COLOR | typeof LIGHT_COLOR>(ORANGE_COLOR); // Current theme color
 
-  // 🧠 Smooth scrolling with Lenis + ScrollTrigger sync
+  /**
+   * useMediaQuery Hook
+   * ---------------------------------------------------
+   * Custom hook to detect responsive breakpoints using media queries
+   */
+  function useMediaQuery(query: string) {
+    const getMatches = () => {
+      if (typeof window !== "undefined") {
+        return window.matchMedia(query).matches;
+      }
+      return false;
+    };
+
+    const [matches, setMatches] = useState(getMatches);
+
+    useEffect(() => {
+      const media = window.matchMedia(query);
+      const listener = (e: MediaQueryListEvent) => setMatches(e.matches);
+
+      setMatches(media.matches);
+      media.addEventListener("change", listener);
+      return () => media.removeEventListener("change", listener);
+    }, [query]);
+
+    return matches;
+  }
+
+  /**
+   * Smooth scrolling setup with Lenis
+   * ---------------------------------------------------
+   * Uses requestAnimationFrame to update smooth scrolling.
+   * ScrollTrigger is synchronized with Lenis for GSAP scroll animations.
+   */
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.3,
@@ -52,48 +116,41 @@ export default function HomePage() {
       lerp: 0.1,
     });
 
-    // RAF loop for Lenis + ScrollTrigger
     function raf(time: number) {
       lenis.raf(time);
-      ScrollTrigger.update(); // keep GSAP synced with Lenis
+      ScrollTrigger.update();
       requestAnimationFrame(raf);
     }
     requestAnimationFrame(raf);
 
-    // ✅ Connect Lenis scroll to ScrollTrigger
+    // ScrollTrigger scroller proxy for Lenis
     ScrollTrigger.scrollerProxy(document.body, {
       scrollTop(value?: number) {
-        if (typeof value === "number") {
-          lenis.scrollTo(value);
-        } else {
-          return lenis.scroll?.value ?? window.scrollY;
-        }
+        if (typeof value === "number") lenis.scrollTo(value);
+        else return lenis.scroll?.value ?? window.scrollY;
       },
       getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight,
-        };
+        return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
       },
     });
 
     ScrollTrigger.addEventListener("refresh", () => lenis.resize());
     ScrollTrigger.refresh();
 
-    (window as any).lenis = lenis; // optional for debugging
-
     return () => {
       lenis.destroy();
-      ScrollTrigger.killAll(); // clean up all GSAP triggers
+      ScrollTrigger.killAll();
     };
   }, []);
 
-  // 🎮 FPS meter (Stats.js)
+  /**
+   * Stats.js FPS monitor setup
+   * ---------------------------------------------------
+   * Tracks performance and FPS in real-time.
+   */
   useEffect(() => {
     const stats = new Stats();
-    stats.showPanel(0);
+    stats.showPanel(0); // 0 = FPS panel
     stats.dom.style.position = "fixed";
     stats.dom.style.top = "0px";
     stats.dom.style.left = "0px";
@@ -113,81 +170,139 @@ export default function HomePage() {
     };
   }, []);
 
-  // 🧩 Page layout
+  /**
+   * Responsive Hero section values
+   * ---------------------------------------------------
+   * Determines font size and 3D position based on device
+   */
+  function useHeroValues() {
+    const isTablet = useMediaQuery(" (max-width: 1224px)");
+    const isDesktop = useMediaQuery("(min-width: 1224px)");
+    const isMobile = useMediaQuery("(max-width: 768px)");
+
+    let FONT_VALUE = FONT_MOBILE;
+    let POSITION_VALUE = POSITION_MOBILE;
+
+    if (isDesktop) {
+      FONT_VALUE = FONT_DESKTOP;
+      POSITION_VALUE = POSITION_DESKTOP;
+    } else if (isTablet) {
+      FONT_VALUE = FONT_TABLET;
+      POSITION_VALUE = POSITION_TABLET;
+    } else if (isMobile) {
+      FONT_VALUE = FONT_MOBILE;
+      POSITION_VALUE = POSITION_MOBILE;
+    }
+
+    return { FONT_VALUE, POSITION_VALUE };
+  }
+
+  const { FONT_VALUE, POSITION_VALUE } = useHeroValues();
+
+  /**
+   * HeroMobile Component
+   * ---------------------------------------------------
+   * Displays GlowHeroSection only for mobile devices
+   */
+  function HeroMobile() {
+    const [mounted, setMounted] = useState(false);
+    const isMobile = useMediaQuery("(max-width: 768px)");
+
+    useEffect(() => {
+      setMounted(true);
+    }, []);
+
+    if (!mounted || !isMobile) return null;
+
+    return <GlowHeroSection />;
+  }
+
+  /**
+   * IntroductionHome Component
+   * ---------------------------------------------------
+   * Renders IntroductionSection only on non-mobile devices
+   */
+  function IntroductionHome() {
+    const [mounted, setMounted] = useState(false);
+    const isMobile = useMediaQuery("(min-width: 768px)");
+
+    useEffect(() => {
+      setMounted(true);
+    }, []);
+
+    if (!mounted || !isMobile) return null;
+
+    return <IntroductionSection />;
+  }
+
+  /**
+   * VideoQualityHome Component
+   * ---------------------------------------------------
+   * Renders either VideoQualitySection or VideoQualityMobileSection
+   * depending on device width
+   */
+  function VideoQualityHome() {
+    const [mounted, setMounted] = useState(false);
+    const isMobile = useMediaQuery("(min-width: 768px)");
+
+    useEffect(() => {
+      setMounted(true);
+    }, []);
+
+    if (!mounted || !isMobile) return <VideoQualityMobileSection />;
+
+    return <VideoQualitySection />;
+  }
+
+  /**
+   * Main render
+   */
   return (
     <main className="relative">
-      {/* 🌌 Global Starfield background */}
+      {/* Navbar with theme toggle */}
+      <Navbar
+        onToggleColor={() => {
+          setThemeColor((prev) => (prev === LIGHT_COLOR ? ORANGE_COLOR : LIGHT_COLOR));
+        }}
+      />
+
+      {/* Background starfield */}
       <Starfield />
 
-      {/* 🛰️ HERO 3D Section */}
-      <section id="hero" className="relative w-full h-[100vh] hidden md:block">
-        <HeroCanvas />
+      {/* Hero Section */}
+      <section id="hero" className="relative w-full">
+        <HeroMobile />
+        <HeroCanvas
+          fontSize={FONT_VALUE}
+          themeColor={THEME_COLOR}
+          positionValue={POSITION_VALUE}
+        />
       </section>
 
-      {/* 🌠 Mobile Hero fallback */}
-      <section className="md:hidden">
-        <GlowHeroSection />
+      {/* Page Sections */}
+      <section className="w-full bg-transparent">
+        <IntroductionHome />
       </section>
 
-      {/* 🧭 Sections */}
-      <section className="w-full bg-transparent z-10 hidden sm:block">
-        <IntroductionSection />
-      </section>
-
-      <section className="bg-transparent">
-        <HighlightsSection />
-      </section>
-
-
-      <section  >
-        <MainCameraSection />
-      </section>
-  
-      <section className="hidden lg:block" >
-        <VideoQualitySection />
-      </section>
-       <section className="block lg:hidden" >
-        <VideoQualityMobileSection />
-      </section>
-
-        <section>
-        <NormalCarouselCameraSection />
-      </section>
-         <section>
-        <CameraResSection />
-      </section>
-         <section>
-        <SelfieCameraSection />
-      </section>
-   
-
-      <section className="bg-transparent">
-        <BatteryLifeSection />
-      </section>
-
-    
-
-      <section  className="relative w-full h-[100vh] bg-black"> </section>
-      
-     
-
-
-
-       <section>
-        <ScrollVideoSection />
-      </section>
-
-    
-
-      <section>
-        <CloserLook />
-      </section>
-
-   
-
-      <section>
-        <PerformanceCompareSection />
-      </section>
+      <HighlightsSection />
+      <AluminumunibodySection />
+      <CloserLookSection />
+      <MainCameraSection />
+      <CameraZoomSection />
+      <CameraResSection />
+      <NormalCarouselCameraSection />
+      <SelfieCameraSection />
+      <VideoQualityHome />
+      <NormalCarouselVideoSection />
+      <PowerSection />
+      <BatteryLifeSection />
+      <PerformanceCompareSection />
+      <AllOnIphoneSection />
+      <NormalCarouselNewLookSection />
+      <WorthUpgradeSection />
+      <AccessoriesSection />
+      <BuyInfoSection />
+      <EnvironmentSection />
     </main>
   );
 }

@@ -2,21 +2,41 @@ import Link from "next/link";
 
 /**
  * ============================================================
- * Footer 
+ * Footer Component
  * ============================================================
- * Description:
- * A responsive footer replicating the Apple website’s layout.
- * Uses CSS variables for color theming and structured organization
- * with semantically clear section groups and accessibility considerations.
+ * Purpose:
+ * Implements a fully responsive, multi-column footer modeled after
+ * the Apple website's structure and visual hierarchy. This footer
+ * showcases grouped navigational sections, legal information, SEO
+ * structured data, and global site links.
  *
- * Features:
- * - Responsive grid layout with multiple informational sections
- * - Structured JSON LD data for SEO
- * - Reusable color theme integration using CSS variables
- * - Adaptive design with modern Tailwind utility classes
+ * Key Design Principles:
+ * - Modular data-driven layout: Each section is defined in a structured
+ *   array, allowing scalable modification without layout changes.
+ * - Semantic HTML: Improves accessibility and clarity for assistive tools.
+ * - TailwindCSS utility classes: Enables adaptive spacing, grid layout,
+ *   color theming, and text styling across breakpoints.
+ * - JSON-LD Schema: Injected into the DOM for search engine optimization
+ *   and improved brand entity indexing on platforms like Google Search.
+ *
+ * Accessibility Notes:
+ * - Clear headings (<h3>) provide screen-reader friendly structure.
+ * - Hover states improve user feedback and discoverability of links.
+ * - Color variables allow dark/light theme compatibility.
  */
 
 export default function Footer() {
+  /**
+   * Sections Data Structure
+   * ------------------------------------------------------------
+   * Defines all footer content in a single array. Each section
+   * contains a title and a list of navigational links.
+   *
+   * Benefits:
+   * - Easily maintainable and extendable
+   * - Clean separation between UI rendering and data
+   * - Enables future dynamic rendering or CMS integration
+   */
   const sections = [
     {
       title: "Shop and Learn",
@@ -91,7 +111,18 @@ export default function Footer() {
 
   return (
     <footer className="bg-[var(--color-white)]/95 relative border-t border-[var(--color-black)]/20 backdrop-blur-md text-[var(--color-black)]/80 text-sm">
-      {/* Structured Data for Search Engines */}
+      
+      {/* 
+        ===================================================================
+        JSON-LD Structured Data
+        ===================================================================
+        Injects organization metadata into the DOM using schema.org format.
+        This improves brand identity recognition on search engines and
+        enables rich search results.
+
+        `dangerouslySetInnerHTML` is required for inline JSON-LD since React
+        restricts HTML injection by default for security reasons.
+      */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -109,15 +140,34 @@ export default function Footer() {
         }}
       />
 
-      {/* Footer Content Container */}
+      {/* 
+        =======================================================================
+        Footer Layout Wrapper
+        =======================================================================
+        Defines main content container with responsive padding and max width.
+        Maintains consistent alignment across device sizes.
+      */}
       <div className="max-w-7xl mx-auto px-6 py-10">
-        {/* Section Columns */}
+        
+        {/* 
+          ==============================================================
+          Grid Layout for Section Columns
+          ==============================================================
+          Responsive grid:
+          - 2 columns on mobile
+          - Expands up to 6 columns on large screens
+          Ensures optimal readability and structure across breakpoints.
+        */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-8">
           {sections.map((section) => (
             <div key={section.title}>
+              
+              {/* Category Title */}
               <h3 className="font-semibold mb-2 text-[var(--color-black)]">
                 {section.title}
               </h3>
+
+              {/* Links List */}
               <ul className="space-y-1">
                 {section.links.map((link) => (
                   <li key={link}>
@@ -130,17 +180,33 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
+
             </div>
           ))}
         </div>
 
-        {/* Bottom Footer Bar */}
+        {/* 
+          =======================================================================
+          Bottom Footer Bar
+          =======================================================================
+          Contains:
+          - Copyright
+          - Global policy links
+          - Regional location indicator
+
+          Flex layout adapts from vertical (mobile) to horizontal (desktop).
+        */}
         <div className="mt-10 pt-6 border-t border-[var(--color-black)]/20 text-xs flex flex-col md:flex-row justify-between items-center gap-3">
+
+          {/* Dynamic Year */}
           <p className="text-[var(--color-black)]/80">
             © {new Date().getFullYear()} Apple Inc. All rights reserved.
           </p>
 
-          {/* Policy Links */}
+          {/* 
+            Policy Navigation Links
+            Displayed using separators (•) for clean visual grouping.
+          */}
           <div className="flex flex-wrap justify-center gap-3 text-[var(--color-black)]/80 hover:text-[var(--color-black)]">
             <Link href="#" className="hover:underline ">Privacy Policy</Link>
             <span>•</span>
@@ -153,7 +219,8 @@ export default function Footer() {
             <Link href="#" className="hover:underline ">Site Map</Link>
           </div>
 
-          <p className="text-[var(--color-black)]/80">United States</p>
+          {/* Regional Indicator */}
+          <p className="text-[var(--color-black)]/80">Sri Lanka</p>
         </div>
       </div>
     </footer>

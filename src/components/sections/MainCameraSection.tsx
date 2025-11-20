@@ -5,14 +5,40 @@ import { useRef } from "react";
 /**
  * MainCameraSection Component
  * --------------------------------------------------
- * A responsive section showcasing the iPhone Main camera system
- * with smooth blend-in/out text animations on scroll.
+ * A fully responsive camera showcase section featuring:
+ * - Smooth fade-up animations triggered on scroll
+ * - A large hero camera image with responsive layout
+ * - Highlighted camera stats (optical zoom & megapixels)
+ * - A descriptive paragraph explaining the camera system
+ *
+ * Uses Framer Motion's `useInView` to track when the section
+ * enters the viewport and animate elements accordingly.
  */
-
 export default function MainCameraSection() {
+  // -------------------------------------------------------
+  // Reference to the entire section for scroll visibility
+  // -------------------------------------------------------
   const sectionRef = useRef<HTMLDivElement | null>(null);
+
+  /**
+   * useInView Hook
+   * --------------------------------------------------
+   * Tracks whether the section is visible inside viewport.
+   * - `once: false` ensures animation repeats on re-entry
+   * - `margin: "-10% 0px"` triggers animation slightly early
+   */
   const isInView = useInView(sectionRef, { once: false, margin: "-10% 0px" });
 
+  /**
+   * fadeUpVariant (Framer Motion Variants)
+   * --------------------------------------------------
+   * Provides animation states for fade-up reveal:
+   * - hidden: starting state before entering view
+   * - visible: fade + upward movement
+   * - exit: fade-out & slight downward shift
+   *
+   * Duration & easing designed to feel smooth and cinematic.
+   */
   const fadeUpVariant: Variants = {
     hidden: { opacity: 0, y: 40 },
     visible: {
@@ -29,31 +55,36 @@ export default function MainCameraSection() {
 
   return (
     <section
-    ref={sectionRef}
-    className="text-[var(--color-white)] py-20 flex flex-col items-center 
-              bg-gradient-to-r from-[var(--color-black)] via-[var(--color-black)] to-transparent  
-              relative overflow-hidden"
+      ref={sectionRef}
+      className="text-[var(--color-white)] py-20 flex flex-col items-center 
+                 bg-[var(--color-background)] to-[var(--color-dark-transparent)] 
+                 relative overflow-hidden"
     >
-
-
-      {/* ---------- Section Title ---------- */}
+      {/* =====================================================
+          Section Title
+          -----------------------------------------------------
+          Animated text titles that fade upward into view.
+         ===================================================== */}
       <motion.div
         variants={fadeUpVariant}
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
         className="text-center mb-10"
       >
-        <h3 className="text-[var(--color-orange)] text-sm md:text-base font-semibold mb-2">
-          Cameras
-        </h3>
-        <h1 className="text-4xl md:text-6xl font-bold text-[var(--color-white)]">
-          A big zoom forward.
-        </h1>
+        <h3 className="small-title-text ">Cameras</h3>
+        <h1 className="title-text">A big zoom forward.</h1>
       </motion.div>
 
-      {/* ---------- Image and Feature Layout ---------- */}
+      {/* =====================================================
+          Image + Camera Stats Layout
+          -----------------------------------------------------
+          Displays the main iPhone image on the left (desktop)
+          and camera feature statistics on the right.
+         ===================================================== */}
       <div className="flex flex-col lg:flex-row items-center w-full relative gap-6 lg:gap-0">
-        {/* --- Device Image --- */}
+        {/* ---------------------------------------------------
+            Device Image
+            --------------------------------------------------- */}
         <motion.div
           variants={fadeUpVariant}
           initial="hidden"
@@ -62,7 +93,7 @@ export default function MainCameraSection() {
         >
           <div className="overflow-hidden">
             <Image
-              src="/img/cmeraWhitePhone.jpg"
+              src="/img/cmeraWhitePhone.png"
               alt="iPhone Camera"
               width={1200}
               height={800}
@@ -83,7 +114,9 @@ export default function MainCameraSection() {
           </div>
         </motion.div>
 
-        {/* --- Camera Feature Stats --- */}
+        {/* ---------------------------------------------------
+            Camera Feature Statistics
+            --------------------------------------------------- */}
         <motion.div
           variants={fadeUpVariant}
           initial="hidden"
@@ -93,48 +126,42 @@ export default function MainCameraSection() {
         >
           {/* Optical Zoom Stat */}
           <div className="flex flex-col items-center lg:items-start">
-            <p className="text-[var(--color-text-muted)] text-base md:text-lg">
-              Up to
-            </p>
-            <p className="text-[var(--color-orange)] text-5xl md:text-6xl font-bold leading-snug">
+            <p className="closerLook-title">Up to</p>
+            <p className="text-[var(--color-primary)] text-5xl md:text-6xl font-bold leading-snug">
               8x
             </p>
-            <p className="text-[var(--color-text)] text-base font-bold md:text-xl">
-              optical-quality zoom
-            </p>
+            <p className="closerLook-title font-bold">optical-quality zoom</p>
           </div>
 
           {/* Megapixel Stat */}
           <div className="flex flex-col items-center lg:items-start">
-            <p className="text-[var(--color-text-muted)] text-base md:text-lg">
-              All
-            </p>
-            <p className="text-[var(--color-orange)] text-5xl md:text-6xl font-bold leading-snug">
+            <p className="closerLook-title">All</p>
+            <p className="text-[var(--color-primary)] text-5xl md:text-6xl font-bold leading-snug">
               48MP
             </p>
-            <p className="text-[var(--color-text)] text-base font-bold md:text-xl">
-              rear cameras
-            </p>
+            <p className="closerLook-title font-bold">rear cameras</p>
           </div>
         </motion.div>
       </div>
 
-      {/* ---------- Description Text ---------- */}
+      {/* =====================================================
+          Description Text Block
+          -----------------------------------------------------
+          Cinematic fade-up paragraph describing the camera
+          system's innovations and zoom range.
+         ===================================================== */}
       <motion.div
         variants={fadeUpVariant}
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
-        className="max-w-5xl mt-16 px-5 text-[var(--color-text-muted)] 
-                   text-center text-sm md:text-base leading-relaxed"
+        className="max-w-5xl mt-16 px-5 text-center desc-text-static"
       >
         <p>
           Across the iPhone 17 Pro camera system, you’ll find innovation that
           goes to great lengths. The telephoto features the next generation of
           our tetraprism design and a 56 percent larger sensor. With an
-          equivalent 200 mm focal length, the 8x optical-quality zoom makes this{" "}
-          <span className="text-[var(--color-white)] font-semibold">
-            the longest iPhone Telephoto ever
-          </span>{" "}
+          equivalent 200 mm focal length, the 8x optical-quality zoom makes this
+          <span className="text-[var(--color-accent)] font-semibold"> the longest iPhone Telephoto ever</span>
           — offering 16x total optical zoom range. So you can explore an even
           wider range of creative choices and add a longer reach to your
           compositions.

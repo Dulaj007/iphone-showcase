@@ -1,84 +1,391 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* =========================================================
+   🔗 Imports
+   ---------------------------------------------------------
+   - Import Inter font from Google Fonts (weights 100-900)
+   - Import Tailwind CSS base utilities
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
+
 
 /* =========================================================
    🎨 Root Theme Configuration
+   ---------------------------------------------------------
+   This section defines the CSS variables for colors and text.
+   It creates a scalable, theme-aware system that allows 
+   seamless switching between light and dark modes.
    ========================================================= */
 :root {
-  /* Base Colors (Dark Mode Focused) */
-  --color-bg: #0a0a0a;
-  --color-bg-secondary: #171717;
-  --color-text: #ededed;
-  --color-text-muted: #b3b3b3;
-  --color-white: #ffffff;
-  --color-black: #000000;
 
-  /* Accent Colors */
-  --color-primary: #C05D24;
-  --color-primary-light: #ff7300;
-  --color-accent: #ff8a50;
-  --color-yellow: #FACC15;
-  --color-orange:#F97316; 
-}
+  /* ------------------------
+     Accent / Primary Color
+     ------------------------ */
+  --color-pick:#682b00;  /* Custom accent color for brand-specific highlights */
 
-@theme inline {
-  --color-background: var(--color-bg);
-  --color-foreground: var(--color-text);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ------------------------
+     Base Colors
+     ------------------------ */
+  --color-black: #000000;   /* Standard black */
+  --color-white: #ffffff;   /* Standard white */
+
+  --color-primary: #F97316;       /* Primary brand color (orange) */
+  --color-primary-light: #ff8a50; /* Lighter shade of primary for hover/secondary use */
+  --color-primary-dark: #C05D24;  /* Darker shade for emphasis or active states */
+
+  --color-secondary: #FACC15;      /* Secondary brand color (yellow) */
+  --color-secondary-light: #fbbf24; /* Lighter secondary variant */
+
+  /* ------------------------
+     Link Colors
+     ------------------------ */
+  --color-link: #2563eb;        /* Default link color */
+  --color-link-hover: #4174ff;  /* Hover/focus state for links */
+
+  /* ------------------------
+     Feedback Colors
+     ------------------------ */
+  --color-success: #16a34a;  /* Green for success / confirmation */
+  --color-error: #dc2626;    /* Red for errors / destructive actions */
+  --color-warning: #f59e0b;  /* Yellow for warnings / cautions */
+  --color-info: #2563eb;     /* Blue for info / notifications */
+
+  /* =====================================================
+     Dark Theme Colors
+     -----------------------------------------------------
+     Used when [data-theme="dark"] is applied to html/body
+     ===================================================== */
+  --color-background-dark: var(--color-black);      /* Main background */
+  --color-surface-dark: #171717;                   /* Card / panel surfaces */
+  --color-surface-alt-dark: #1e1e1e;              /* Alternate surface */
+  --color-foreground-alt-dark: #cccccc;           /* Secondary text / icons */
+  --color-foreground-dark: #f2f2f2;               /* Primary text */
+  --color-accent-dark: #ffffff;                   /* Accent highlights */
+  --color-dark-transparent-dark: transparent;    /* Transparent overlay */
+  --color-light-transparent-dark: var(--color-black); /* Light overlay on dark */
+
+  --text-primary-dark: #f5f5f5;     /* Primary dark theme text */
+  --text-secondary-dark: #858585;   /* Secondary / muted text */
+  --text-tertiary-dark: #8c8c8c;    /* Less prominent text */
+  --text-inverse-dark: #000000;     /* For inverse elements (like light text on dark) */
+  --text-accent-dark: #ffffff;      /* Accent text / highlights */
+
+  --color-border-dark: #d1d5db;                 /* Borders for dark theme */
+  --color-dark-transparent-border-dark: transparent; /* Transparent borders in dark mode */
+
+  --color-bg-star-dark: var(--color-black);     /* Background for star / rating component */
+
+  /* =====================================================
+     Light Theme Colors
+     -----------------------------------------------------
+     Used when [data-theme="light"] is applied to html/body
+     ===================================================== */
+  --color-background-light: var(--color-white); /* Main background */
+  --color-surface-light: #e0e0e0;               /* Card / panel surfaces */
+  --color-surface-alt-light: #cccccc;          /* Alternate surface */
+  --color-foreground-alt-light: #1e1e1e;       /* Secondary text / icons */
+  --color-foreground-light: #111111;           /* Primary text */
+  --color-accent-light: #000000;               /* Accent highlights */
+  --color-dark-transparent-light: var(--color-white); /* Dark overlay on light */
+  --color-light-transparent-light: transparent;      /* Transparent overlay */
+
+  --text-primary-light: #da5000;     /* Primary light theme text */
+  --text-secondary-light: #202020;   /* Secondary / muted text */
+  --text-tertiary-light: #666666;    /* Less prominent text */
+  --text-inverse-light: #ffffff;     /* For inverse elements (like dark text on light) */
+  --text-accent-light: #000000;      /* Accent text / highlights */
+
+  --color-border-light: #1e1e1e;                 /* Borders for light theme */
+  --color-dark-transparent-border-light: #da5000; /* Special transparent border highlight */
+
+  --color-bg-star-light: #000000;                 /* Background for star / rating component */
 }
 
 /* =========================================================
-   🌙 Light Mode Override
+   🌓 Smooth Theme Transition
+   ---------------------------------------------------------
+   Applies smooth transition effects for colors, backgrounds,
+   borders, fills, and strokes when switching themes.
    ========================================================= */
-@media (prefers-color-scheme: light) {
-  :root {
-    --color-bg: #ffffff;
-    --color-bg-secondary: #f5f5f5;
-    --color-text: #171717;
-    --color-text-muted: #444444;
-  }
+html.theme-transition,
+html.theme-transition * {
+  transition: 
+    background-color 0.7s ease,
+    color 0.7s ease,
+    border-color 0.7s ease,
+    fill 0.7s ease,
+    stroke 0.7s ease;
 }
 
 /* =========================================================
-   ✍️ Typography
+   🌓 Theme Switching via data-theme Attribute
+   ---------------------------------------------------------
+   Dynamically updates the UI palette by toggling the 
+   `data-theme` attribute on <html> or <body>.
+
+   Usage:
+     <html data-theme="dark"> ... </html>
+     <html data-theme="light"> ... </html>
+
+   This allows all components to automatically inherit
+   the correct colors and styles based on the theme.
    ========================================================= */
-@font-face {
-  font-family: 'InterLight';
-  src: url('/fonts/Inter_28pt-Light.ttf') format('truetype');
-  font-weight: 300;
-  font-style: normal;
+
+/* ------------------------
+   Dark Theme
+   ------------------------ */
+[data-theme="dark"] {
+  /* Background / Surface */
+  --color-background: var(--color-background-dark);     /* Main page background */
+  --color-surface: var(--color-surface-dark);           /* Cards, panels, surfaces */
+  --color-surface-alt: var(--color-surface-alt-dark);   /* Alternate surfaces */
+  --color-foreground-alt: var(--color-foreground-alt-dark); /* Secondary text / icons */
+  --color-foreground: var(--color-foreground-dark);    /* Primary text color */
+  --color-accent: var(--color-accent-dark);            /* Highlight / accent text */
+  --color-dark-transparent: var(--color-dark-transparent-dark); /* Overlay / modal */
+  --color-light-transparent: var(--color-light-transparent-dark); /* Light overlay on dark theme */
+
+  /* Typography */
+  --text-primary: var(--text-primary-dark);        /* Main text */
+  --text-secondary: var(--text-secondary-dark);    /* Secondary / muted text */
+  --text-tertiary: var(--text-tertiary-dark);      /* Tertiary text */
+  --text-inverse: var(--text-inverse-dark);        /* Inverse text (for light surfaces on dark bg) */
+  --text-accent: var(--text-accent-dark);          /* Accent text for buttons / highlights */
+
+  /* Borders */
+  --color-border: var(--color-border-dark);                      /* Standard border */
+  --color-dark-transparent-border: var(--color-dark-transparent-border-dark); /* Transparent borders */
+
+  /* Special backgrounds */
+  --color-bg-star: var(--color-bg-star-dark);                   /* Star or rating background */
 }
+
+/* ------------------------
+   Light Theme
+   ------------------------ */
+[data-theme="light"] {
+  /* Background / Surface */
+  --color-background: var(--color-background-light);     /* Main page background */
+  --color-surface: var(--color-surface-light);           /* Cards, panels, surfaces */
+  --color-surface-alt: var(--color-surface-alt-light);   /* Alternate surfaces */
+  --color-foreground-alt: var(--color-foreground-alt-light); /* Secondary text / icons */
+  --color-foreground: var(--color-foreground-light);    /* Primary text color */
+  --color-accent: var(--color-accent-light);            /* Highlight / accent text */
+  --color-dark-transparent: var(--color-dark-transparent-light); /* Overlay / modal */
+  --color-light-transparent: var(--color-light-transparent-light); /* Light overlay on light theme */
+
+  /* Typography */
+  --text-primary: var(--text-primary-light);        /* Main text */
+  --text-secondary: var(--text-secondary-light);    /* Secondary / muted text */
+  --text-tertiary: var(--text-tertiary-light);      /* Tertiary text */
+  --text-inverse: var(--text-inverse-light);        /* Inverse text (for dark text on light bg) */
+  --text-accent: var(--text-accent-light);          /* Accent text for buttons / highlights */
+
+  /* Borders */
+  --color-border: var(--color-border-light);                      /* Standard border */
+  --color-dark-transparent-border: var(--color-dark-transparent-border-light); /* Transparent borders */
+
+  /* Special backgrounds */
+  --color-bg-star: var(--color-bg-star-light);                   /* Star or rating background */
+}
+
+/* =========================================================
+   ✍️ Typography Utilities
+   ---------------------------------------------------------
+   This section defines responsive typography and reusable
+   text utility classes using Tailwind's @apply directive.
+   Each class uses CSS variables for theme-awareness.
+   ========================================================= */
 
 body {
-  overflow-x: hidden;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: 'InterLight', 'Inter', Arial, Helvetica, sans-serif;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  background-color: var(--color-background); /* Theme-based background */
+  color: var(--text-primary);                /* Theme-based text color */
+  font-family: 'Inter', Arial, Helvetica, sans-serif; /* Clean, modern font */
 }
 
-.title,
-.description {
-  font-family: 'InterLight', 'Inter', sans-serif;
+/* ------------------------
+   Title Texts
+   ------------------------ */
+
+/* Large, responsive main titles using theme colors */
+.title-text {
+  @apply font-semibold leading-tight
+         text-3xl    /* Mobile */
+         sm:text-4xl /* Small tablets */
+         md:text-5xl /* Tablets */
+         lg:text-7xl /* Large desktops */
+         text-[var(--text-primary)]; /* Theme color */
 }
+
+/* Static white main title (non-theme dependent) */
+.title-text-static {
+  @apply font-semibold leading-tight
+         text-3xl
+         sm:text-4xl
+         md:text-5xl
+         lg:text-7xl
+         text-[var(--color-white)];
+}
+
+/* Secondary, slightly smaller title */
+.title-text-secondary {
+  @apply font-semibold leading-tight
+         text-2xl
+         sm:text-2xl
+         md:text-3xl
+         lg:text-4xl
+         text-[var(--text-primary)];
+}
+
+/* ------------------------
+   Subtitles
+   ------------------------ */
+
+/* Smaller responsive subtitle */
+.sub-title-text {
+  @apply font-semibold leading-tight
+         text-base
+         sm:text-lg
+         md:text-xl
+         lg:text-2xl
+         text-[var(--text-primary)];
+}
+
+/* Secondary large title variant */
+.secondary-title-text {
+  @apply font-semibold leading-tight
+         text-3xl
+         sm:text-3xl
+         md:text-4xl
+         lg:text-6xl
+         text-[var(--text-primary)];
+}
+
+/* Small accent title */
+.small-title-text {
+  @apply text-[var(--color-primary)]  /* Brand accent color */
+         text-sm
+         sm:text-base
+         md:text-lg
+         font-semibold
+         tracking-wide;  /* Improved spacing */
+}
+
+/* Closer Look Section Titles */
+.closerLook-title {
+  @apply text-[var(--color-accent)]
+         text-sm
+         sm:text-base
+         md:text-lg
+         font-semibold
+         tracking-wide;
+}
+
+/* Closer Look Section Descriptions */
+.closerLook-dec {
+  @apply text-[var(--color-accent)]
+         text-sm
+         sm:text-base
+         font-medium
+         tracking-wide;
+}
+
+/* ------------------------
+   Description Texts
+   ------------------------ */
+
+/* Paragraph / description text (theme-aware) */
+.desc-text {
+  @apply font-semibold tracking-normal
+         text-base
+         sm:text-lg
+      
+         text-[var(--text-secondary)]
+         leading-tight; /* Comfortable line spacing */
+}
+
+/* Static description text for dark theme */
+.desc-text-static {
+  @apply font-semibold tracking-normal
+         text-base
+         sm:text-lg
+        
+         text-[var(--text-secondary-dark)]
+         leading-tight;
+}
+
+/* ------------------------
+   Buttons
+   ------------------------ */
+
+/* Gradient orange button with hover & shine animation */
+.gradient-orange-btn {
+  @apply rounded-full
+         font-semibold
+         text-[var(--color-white)]
+         z-50
+         bg-gradient-to-r from-[var(--color-secondary)] via-[var(--color-primary)] to-[var(--color-secondary)]
+         shadow-[0_0_15px_2px_rgba(255,140,0,0.4)]
+         hover:shadow-[0_0_20px_4px_rgba(255,140,0,0.6)]/50
+         hover:scale-105
+         transition-all
+         duration-300;
+  /* Note: Add .bg-gradient-animate for moving gradient effect */
+}
+
+/* Static white button with hover effects */
+.white-static-btn {
+  @apply border-2
+         font-medium
+         border-[var(--color-white)]
+         text-[var(--color-white)]
+         rounded-full
+         hover:bg-[var(--color-white)]
+         hover:text-[var(--color-black)]
+         hover:shadow-[0_0_20px_2px_rgba(255,255,255,0.7)]/50
+         transition-all
+         duration-300
+         tracking-normal
+         hover:scale-105;
+}
+
 
 /* =========================================================
-   ✨ Animated Utilities
+   ✨ Animations & Special Effects
+   ---------------------------------------------------------
+   This section defines reusable keyframes and classes for:
+   - Gradient movements
+   - Shine effect
+   - Animated borders
+   - Other visual enhancements
    ========================================================= */
 
-/* Gradient Movement */
+/* ------------------------
+   Gradient Movement Animation
+   ------------------------ */
+/* Moves background gradient horizontally for dynamic button or hero effects */
 @keyframes gradient-move {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
 
+/* Apply continuous gradient movement */
 .bg-gradient-animate {
-  background-size: 200% 200%;
+  background-size: 200% 200%; /* Make the gradient bigger than container for smooth animation */
   animation: gradient-move 3s ease infinite;
 }
 
-/* Shiny Effect */
+/* Slower gradient movement variation */
+.bg-gradient-animate-slow {
+  background-size: 200% 200%;
+  animation: gradient-move 5s ease infinite;
+}
+
+/* ------------------------
+   Shine Effect
+   ------------------------ */
+/* Creates a "shiny" moving light overlay, often used on buttons or cards */
 @keyframes shine {
   0% { background-position: -200% center; }
   50% { background-position: 200% center; }
@@ -86,51 +393,62 @@ body {
 }
 
 .animate-shine {
-  background-size: 200% auto;
-  animation: shine 4s linear infinite;
+  background-size: 200% auto; /* Wide enough for smooth shine */
+  animation: shine 4s linear infinite; /* Infinite linear shine movement */
 }
 
-/* Animated Border */
+/* ------------------------
+   Animated Border for Cards
+   ------------------------ */
+
+/* Define a custom property for rotation */
 @property --angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
+/* Card border pseudo-elements */
 .card-border-animated::before,
 .card-border-animated::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0;                       /* Top, right, bottom, left = 0 */
   transform: translate(-50%, -50%);
   width: 100%;
   height: 100%;
   top: 50%;
   left: 50%;
-  border-radius: 24px;
-  z-index: -1;
+  border-radius: 24px;             /* Rounded corners */
+  z-index: -1;                     /* Place behind card content */
   background-image: conic-gradient(from var(--angle), transparent 15%, var(--color-white));
-  animation: spin 3s linear infinite;
-  padding: 3px;
+  animation: spin 3s linear infinite; /* Continuous rotation */
+  padding: 3px;                    /* Border thickness */
 }
 
+/* Blur and opacity for a glowing effect */
 .card-border-animated::before {
   filter: blur(1.5rem);
   opacity: 0.5;
 }
 
+/* Spin keyframes for animated border */
 @keyframes spin {
   from { --angle: 0deg; }
   to { --angle: 360deg; }
 }
 
-/* Horizontal Gradient Animation */
+/* ------------------------
+   Horizontal Gradient Animation
+   ------------------------ */
+/* Alternative gradient animation moving left-right */
 @keyframes gradient-x {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
 
+/* Utility class to apply horizontal gradient animation */
 .animate-gradient-x {
   animation: gradient-x 3s ease infinite;
 }

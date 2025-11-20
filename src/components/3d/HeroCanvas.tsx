@@ -1,31 +1,61 @@
-// run on the client in order to render canvas with hooks
 "use client";
 
 import { useThree, Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { useGLTF, Environment, Text } from "@react-three/drei";
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { useInView } from "react-intersection-observer";
-import * as THREE from "three";
+import * as THREE from "three"; 
+import { GLTF } from 'three-stdlib';
 
-// GSAP imports (scroll-based animation)
+
+/**
+ * HeroCanvas Component
+ * ------------------------------------------------------
+ * This component renders the hero section of the homepage
+ * with a fully interactive 3D iPhone scroll animation.
+ *
+ * Features:
+ *  - 3D iPhone model with scroll-driven rotation, scaling, and positioning.
+ *  - Animated background text and Apple logo plane.
+ *  - Scroll-based Lottie animation indicator.
+ *  - Dynamic theme color support.
+ *  - Optimized memory management for THREE.js geometries and materials.
+ *  - Suspends rendering when the hero section is out of viewport.
+ *
+ * Libraries:
+ *  - React Three Fiber for 3D rendering
+ *  - Drei for model and text helpers
+ *  - GSAP + ScrollTrigger for scroll animations
+ *  - Lottie for scroll indicator animation
+ *  - Postprocessing with Bloom for visual polish
+ */
+
+// GSAP imports for scroll animations
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import React from "react";
 
-// ScrollTrigger Register globally 
+// Lottie for scroll indicator animation
+import Lottie from "lottie-react";
+
+
+// Register GSAP ScrollTrigger globally
 gsap.registerPlugin(ScrollTrigger);
 
-// Default scroll settings reused across animations
+// Default scroll animation configuration (reused across components)
 const defaultScroll = {
-
   start: "top top",
   end: "+=1100",
   scrub: 0.8,
 };
 
-// Helper to cleanly dispose of a GSAP timeline when component unmounts
-// Used in heavy components
+/**
+ * cleanupTimeline
+ * ------------------------------------------------------
+ * Utility function to safely dispose of a GSAP timeline.
+ * Ensures ScrollTrigger is killed and timeline resources freed.
+ */
 function cleanupTimeline(tl: gsap.core.Timeline) {
   return () => {
     tl.scrollTrigger?.kill();
@@ -36,11 +66,18 @@ function cleanupTimeline(tl: gsap.core.Timeline) {
 // ------------------------
 // Reusable Hook: useScrollTrigger
 // ------------------------
-// Handles timeline creation, attaches ScrollTrigger, and ensures cleanup.
-// Accepts a setup callback that returns a GSAP timeline or cleanup function.
+/**
+ * useScrollTrigger
+ * ------------------------------------------------------
+ * Custom hook to attach GSAP timelines to a scrollable trigger element.
+ * Provides automatic cleanup when the component unmounts.
+ *
+ * @param tlSetup - Callback returning a GSAP timeline or cleanup function
+ * @param deps - Dependency array for hook re-execution
+ */
 function useScrollTrigger(
   tlSetup: (triggerEl: HTMLElement) => gsap.core.Timeline | (() => void),
-  deps: any[] = []
+  deps: React.DependencyList = []
 ) {
   React.useLayoutEffect(() => {
     const triggerEl = document.getElementById("hero");
@@ -64,20 +101,28 @@ function useScrollTrigger(
 // ------------------------
 // Camera Animator
 // ------------------------
-// Moves the camera slightly on scroll while keeping focus on the origin (0,0,0).
+/**
+ * CameraAnimator
+ * ------------------------------------------------------
+ * Moves the camera smoothly based on scroll position
+ * while always keeping the view centered on the scene origin.
+ */
 function CameraAnimator() {
   const { camera } = useThree();
   const camRef = useRef(camera);
 
+  // Scroll-driven camera animation
   useScrollTrigger(() => {
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: document.getElementById("hero")!, ...defaultScroll },
+        trigger: document.getElementById("hero")!,
+        ...defaultScroll,
+      },
     });
 
-    // Slide camera left as the user scrolls
+    // Slide camera along X-axis for cinematic effect
     tl.to(camera.position, {
-      x: -3, // left slide
+      x: -3,
       duration: 1,
       ease: "expo.inOut",
     });
@@ -85,7 +130,7 @@ function CameraAnimator() {
     return tl;
   }, [camera]);
 
-  // Keep camera looking at the center each frame
+  // Keep camera looking at center every frame
   useFrame(() => {
     camRef.current.lookAt(0, 0, 0);
   });
@@ -96,12 +141,21 @@ function CameraAnimator() {
 // ------------------------
 // iPhone 3D Model
 // ------------------------
-// Handles loading, scroll-based rotation, scaling, and cleanup.
+/**
+ * IPhoneModel
+ * ------------------------------------------------------
+ * Loads and renders a 3D iPhone model with scroll-driven
+ * rotation, scaling, and position adjustments.
+ *
+ * Handles proper cleanup of geometry and materials.
+ */
+
+
 function IPhoneModel() {
-  const { scene } = useGLTF("/models/iphone17org.glb");
+  const { scene } = useGLTF("/models/iphone17org.glb") as GLTF;
   const phoneRef = useRef<THREE.Group>(null!);
 
-  // Define start, mid, and end orientations using quaternions for smooth rotation
+  // Quaternions for smooth scroll-driven rotations
   const startQuat = new THREE.Quaternion().setFromEuler(
     new THREE.Euler(-Math.PI / 2, 0, -Math.PI / 2)
   );
@@ -112,16 +166,16 @@ function IPhoneModel() {
     new THREE.Euler(Math.PI / 2, 0, Math.PI / 2)
   );
 
+  // Scroll-based animation
   useScrollTrigger(() => {
     phoneRef.current.quaternion.copy(startQuat);
     const tempQuat = new THREE.Quaternion();
 
-    // Create scroll driven timeline for rotation, scaling, and movement
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: document.getElementById("hero")!,
         start: "top top",
-        end: "+=800", // used a shorter value since the animation is longer
+        end: "+=800",
         scrub: 0.8,
         pin: true,
         onLeave: () => (phoneRef.current.visible = false),
@@ -129,7 +183,7 @@ function IPhoneModel() {
       },
     });
 
-    // Rotate smoothly from start → middle
+    // Rotate from start → middle
     tl.to({ t: 0 }, {
       t: 1,
       duration: 1,
@@ -140,7 +194,7 @@ function IPhoneModel() {
       },
     });
 
-    // Then middle → end orientation
+    // Rotate from middle → end
     tl.to({ t: 0 }, {
       t: 1,
       ease: "power2.inOut",
@@ -150,21 +204,21 @@ function IPhoneModel() {
       },
     });
 
-    // Scale up to emphasize during scroll
+    // Scale model for emphasis
     tl.to(phoneRef.current.scale, {
       x: 35, y: 35, z: 50,
       duration: 1,
       ease: "power2.inOut",
     }, ">");
 
-    // Move forward in Z-space for depth
+    // Move along Z-axis
     tl.to(phoneRef.current.position, {
       z: 1,
       duration: 1,
       ease: "power2.inOut",
     }, "<");
 
-    // Slide horizontally for a cinematic transition
+    // Slide along X-axis for cinematic effect
     tl.to(phoneRef.current.position, {
       x: 15,
       duration: 1.5,
@@ -174,41 +228,46 @@ function IPhoneModel() {
     return cleanupTimeline(tl);
   }, [scene]);
 
-  // Clean up model geometry and materials when unmounted
-  React.useEffect(() => {
-    return () => {
-      if (phoneRef.current) {
-        phoneRef.current.traverse((child: any) => {
-          if (child.isMesh) {
-            child.geometry?.dispose();
-            if (Array.isArray(child.material)) {
-              child.material.forEach((m: any) => m.dispose());
-            } else {
-              child.material?.dispose();
-            }
-          }
-        });
-      }
-    };
-  }, []);
+  // Cleanup THREE geometry/material on unmount
+React.useEffect(() => {
+  const phone = phoneRef.current;
+  return () => {
+    if (phone) {
+      phone.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          const mesh = child as THREE.Mesh;
+          mesh.geometry?.dispose();
+          if (Array.isArray(mesh.material)) mesh.material.forEach((m) => m.dispose());
+          else mesh.material?.dispose();
+        }
+      });
+    }
+  };
+}, []);
 
-  // Extra cleanup for the GLTF scene itself
-  React.useEffect(() => {
-    return () => {
-      if (scene) {
-        scene.traverse((child: any) => {
-          if (child.isMesh) {
-            child.geometry?.dispose();
-            if (Array.isArray(child.material)) {
-              child.material.forEach((m: any) => m.dispose());
-            } else {
-              child.material?.dispose();
-            }
-          }
-        });
+
+useEffect(() => {
+  // Cleanup function: disposes all geometries and materials in the scene
+  return () => {
+    if (!scene) return;
+
+    scene.traverse((child: THREE.Object3D) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+
+        // Dispose geometry
+        mesh.geometry?.dispose();
+
+        // Dispose material(s)
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((material) => material.dispose());
+        } else {
+          mesh.material?.dispose();
+        }
       }
-    };
-  }, [scene]);
+    });
+  };
+}, [scene]);
 
   return (
     <primitive
@@ -223,22 +282,33 @@ function IPhoneModel() {
 // ------------------------
 // Background Text
 // ------------------------
-// Animated glowing text that shifts as user scrolls.
-function BackgroundText() {
+/**
+ * BackgroundText
+ * ------------------------------------------------------
+ * Renders animated 3D text in the background.
+ * Supports scroll-based movement, theme color changes,
+ * and proper cleanup of THREE resources.
+ */
+type BackgroundTextProps = {
+  themeColor: string;
+  fontSize: number;
+  positionValue: [number, number, number];
+};
+
+function BackgroundText({ themeColor, fontSize, positionValue }: BackgroundTextProps) {
   const textRef = useRef<THREE.Mesh>(null!);
 
-
-useScrollTrigger((triggerEl) => {
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: triggerEl, // <- use the passed element
-      ...defaultScroll,
+  useScrollTrigger((triggerEl) => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: triggerEl,
+        ...defaultScroll,
         onLeave: () => (textRef.current.visible = false),
         onEnterBack: () => (textRef.current.visible = true),
-    },
+      },
     });
 
-    // Animate text sliding left
+    // Slide text left
     tl.to(textRef.current.position, {
       x: -10,
       duration: 1.5,
@@ -246,25 +316,43 @@ useScrollTrigger((triggerEl) => {
       delay: 0.5,
     });
 
-    return tl;
+    return () => {
+      cleanupTimeline(tl)();
+      textRef.current?.geometry?.dispose?.();
+      if (Array.isArray(textRef.current.material)) {
+        textRef.current.material.forEach((m) => m.dispose?.());
+      } else {
+        textRef.current.material?.dispose?.();
+      }
+    };
   }, []);
 
-  
+  // Update text color on theme change
+  useEffect(() => {
+    if (textRef.current) {
+      const material = textRef.current.material as THREE.MeshStandardMaterial;
+      material.color.set(themeColor);
+      material.emissive.set(themeColor);
+    }
+  }, [themeColor]);
+
   return (
     <Text
       ref={textRef}
+      position={positionValue}
+      rotation={[0.3, 0, 0]}
       font="/fonts/Inter_28pt-Light.ttf"
-      position={[0, -0.05, -2.8]}
-      rotation={[0, 0, 0]}
-      fontSize={0.7}
+      fontSize={fontSize}
       anchorX="center"
       anchorY="middle"
     >
       iPhone 17 PRO
       <meshStandardMaterial
-        color="#C05D24"
-        emissive="#C05D24"
-        emissiveIntensity={1.5}
+        color={themeColor}
+        emissive={themeColor}
+        emissiveIntensity={8}
+        transparent
+        opacity={0.6}
         toneMapped={false}
       />
     </Text>
@@ -274,30 +362,44 @@ useScrollTrigger((triggerEl) => {
 // ------------------------
 // Horizon Line
 // ------------------------
-// Creates a glowing circular plane under the phone for visual depth.
-function HorizonLine() {
+/**
+ * HorizonLine
+ * ------------------------------------------------------
+ * Creates a glowing circular plane under the phone for depth.
+ * Scroll animation moves it subtly and manages resource cleanup.
+ */
+type HorizonLineProps = {
+  themeColor: string;
+};
+
+function HorizonLine({ themeColor }: HorizonLineProps) {
   const meshRef = useRef<THREE.Mesh>(null!);
 
-useScrollTrigger((triggerEl) => {
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: triggerEl, // <- use the passed element
-      ...defaultScroll,
-      onLeave: () => (meshRef.current.visible = false),
-      onEnterBack: () => (meshRef.current.visible = true),
-    },
-  });
+  useScrollTrigger((triggerEl) => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: triggerEl,
+        ...defaultScroll,
+        onLeave: () => (meshRef.current.visible = false),
+        onEnterBack: () => (meshRef.current.visible = true),
+      },
+    });
 
-  tl.to(meshRef.current.position, {
-    x: -15,
-    duration: 1.5,
-    ease: "power2.inOut",
-    delay: 0.5,
-  });
+    tl.to(meshRef.current.position, {
+      x: -15,
+      duration: 1.5,
+      ease: "power2.inOut",
+      delay: 0.5,
+    });
 
-  return tl;
-}, []);
-
+    return () => {
+      cleanupTimeline(tl)();
+      meshRef.current?.geometry?.dispose?.();
+      const material = meshRef.current?.material;
+      if (Array.isArray(material)) material.forEach((m) => m.dispose());
+      else material?.dispose?.();
+    };
+  }, []);
 
   return (
     <mesh
@@ -307,7 +409,7 @@ useScrollTrigger((triggerEl) => {
       scale={[2.3, 0.05, 0.4]}
     >
       <circleGeometry args={[3, 100]} />
-      <meshBasicMaterial color="#C05D24" transparent opacity={10} side={THREE.DoubleSide} />
+      <meshBasicMaterial color={themeColor} transparent opacity={10} side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -315,8 +417,17 @@ useScrollTrigger((triggerEl) => {
 // ------------------------
 // Apple Logo Plane
 // ------------------------
-// Displays a 2D Apple logo as part of the scene background, moving subtly on scroll.
-function AppleLogoPlane() {
+/**
+ * AppleLogoPlane
+ * ------------------------------------------------------
+ * Renders a subtle 2D Apple logo plane in the scene background.
+ * Scroll-based horizontal movement and proper THREE.js cleanup.
+ */
+type AppleLogoPlaneProps = {
+  themeColor: string;
+};
+
+function AppleLogoPlane({ themeColor }: AppleLogoPlaneProps) {
   const meshRef = useRef<THREE.Mesh>(null!);
   const texture = useLoader(THREE.TextureLoader, "/Icons/appleOrg.svg");
 
@@ -330,58 +441,141 @@ function AppleLogoPlane() {
       },
     });
 
-    // Translate Apple logo left on scroll
+    // Move logo left on scroll
     tl.to(meshRef.current.position, { x: -10, duration: 1.5, ease: "power2.inOut", delay: 0.5 });
 
-    // Cleanup texture and geometry to prevent GPU leaks
     return () => {
       cleanupTimeline(tl)();
       texture?.dispose();
       meshRef.current?.geometry?.dispose();
+      if (Array.isArray(meshRef.current.material)) meshRef.current.material.forEach((m) => m.dispose?.());
+      else meshRef.current.material?.dispose?.();
     };
   }, []);
 
   return (
     <mesh ref={meshRef} position={[0, -1.6, -2]} scale={[0.7, 0.8, 0.7]}>
       <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial map={texture} transparent />
+      <meshStandardMaterial
+        map={texture}
+        emissive={themeColor}
+        emissiveIntensity={5.5}
+        transparent
+        opacity={0.6}
+        toneMapped={false}
+      />
     </mesh>
   );
 }
 
 // ------------------------
-// Hero Canvas
+// Scroll Lottie Animation
 // ------------------------
-// The main exported component that renders the full 3D scene.
-// Uses IntersectionObserver to pause rendering when not visible.
-export default function HeroCanvas() {
-  const { ref, inView } = useInView({ threshold: 0.1 });
+/**
+ * ScrollIndicator
+ * ------------------------------------------------------
+ * Displays a Lottie animation at bottom of screen to
+ * indicate scroll direction. Hides when scrolled down.
+ */
+function ScrollIndicator() {
+  const [visible, setVisible] = useState(true);
+  const [animationData, setAnimationData] = useState<object | null>(null);
+
+  useEffect(() => {
+    fetch("/json/scroll-down-2.json")
+      .then((res) => res.json())
+      .then((data) => setAnimationData(data));
+
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setVisible(window.scrollY <= 20);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  if (!animationData) return null;
 
   return (
-    <div ref={ref} className="w-full h-screen">
-      <Canvas
-        camera={{ position: [0, 0.7, 6], fov: 45 }}
-        frameloop={inView ? "always" : "never"} // Optimizes performance
-      >
+    <div
+      className={`fixed bottom-3 left-1/2 -translate-x-1/2 z-[9999] transition-opacity duration-700 ease-in-out ${
+        visible ? "opacity-100" : "opacity-0 pointer-events-none"
+      }`}
+    >
+      <Lottie
+        animationData={animationData}
+        loop
+        autoplay
+        style={{ width: 200, height: 350, opacity: 0.5 }}
+      />
+    </div>
+  );
+}
+
+
+
+// ------------------------
+// Hero Canvas (Main Export)
+// ------------------------
+/**
+ * HeroCanvas
+ * ------------------------------------------------------
+ * Main exported component for 3D hero section.
+ * Handles:
+ *  - Camera animation
+ *  - Scroll-triggered 3D model animation
+ *  - Background text & logo
+ *  - Lottie scroll indicator
+ *  - Theme updates and loader overlay
+ */
+type HeroCanvasBaseProps = {
+  themeColor: string;
+  fontSize: number;
+  positionValue: [number, number, number];
+ 
+};
+
+
+export default function HeroCanvas({ themeColor, fontSize, positionValue  }: HeroCanvasBaseProps) {
+  const { ref, inView } = useInView({ threshold: 0.1 });
+  const [isDesktop, setIsDesktop] = useState(false);
+
+ useEffect(() => {
+    const checkScreen = () => setIsDesktop(window.innerWidth >= 640);
+    checkScreen();
+    window.addEventListener("resize", checkScreen);
+    return () => window.removeEventListener("resize", checkScreen);
+  }, []);
+
+  if (!isDesktop) {
+    console.log("HeroCanvas skipped on mobile"); // ✅ check
+    return null;
+  }
+  else {
+  return (
+    <div id="desktop" ref={ref} className="w-full h-screen relative">
+      <Canvas camera={{ position: [0, 0.7, 6], fov: 45 }} frameloop={inView ? "always" : "never"}>
         <Suspense fallback={null}>
           <CameraAnimator />
-          <ambientLight intensity={0.5} />
-          <directionalLight position={[5, 5, 5]} intensity={0.2} castShadow />
-          <HorizonLine />
-          <BackgroundText />
+          <HorizonLine themeColor={themeColor} />
+          <BackgroundText themeColor={themeColor} fontSize={fontSize} positionValue={positionValue} />
           <IPhoneModel />
-          <AppleLogoPlane />
-          <Environment preset="night" background={false} />
+          <AppleLogoPlane themeColor={themeColor} />
+          <Environment preset="warehouse" background={false} environmentIntensity={0.7} />
           <EffectComposer>
-            <Bloom
-              intensity={0.9}
-              luminanceThreshold={0}
-              luminanceSmoothing={0.9}
-              radius={0.8}
-            />
+            <Bloom intensity={0.6} luminanceThreshold={0.1} luminanceSmoothing={1.4} radius={0.8} />
           </EffectComposer>
         </Suspense>
       </Canvas>
+
+      <ScrollIndicator />
     </div>
-  );
+  );}
 }

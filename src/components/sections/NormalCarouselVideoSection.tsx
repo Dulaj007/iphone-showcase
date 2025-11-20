@@ -7,73 +7,82 @@ import { motion } from "framer-motion";
  * NormalCarouselVideoSection Component
  * ============================================================
  * Description:
- * A responsive, interactive carousel designed to highlight the 
- * videography capabilities of the iPhone 17 Pro. The section 
- * dynamically adapts its layout between desktop and mobile viewports.
+ * A fully responsive and interactive carousel designed to showcase
+ * the videography capabilities of the iPhone 17 Pro.
+ *
+ * This component supports:
+ * - Desktop & mobile responsive behavior
+ * - Dynamic slide width measurement for precise desktop positioning
+ * - Smooth animated transitions powered by Framer Motion
+ * - Touch-friendly mobile sliding behavior
+ * - Navigation dots + next/prev buttons
+ * - Rich HTML captions rendered safely using dangerouslySetInnerHTML
  * 
- * Key Features:
- * - Responsive image carousel with smooth horizontal transitions.
- * - Dynamic width measurement for desktop layout precision.
- * - Touch-friendly navigation for mobile.
- * - Interactive navigation dots and directional buttons.
- * 
+ * Architectural Notes:
+ * --------------------
+ * - Desktop uses pixel-based translation for perfect alignment.
+ * - Mobile uses percentage-based translation for fluid swiping.
+ * - Slide widths are measured with refs to ensure correct offsets.
+ * - Layout adapts instantly on window resize.
+ *
  * ============================================================
  */
 
 const slides = [
   {
     img: "/img/VideoSider/vsl1.jpg",
-    text: "ProRes RAW. iPhone 17 Pro is the first smartphone to support this industry-leading Apple-developed video codec, which offers the highest level of control and quality.",
+    text: "<span class='text-[var(--text-accent)]'>ProRes RAW.</span> iPhone 17 Pro is the first smartphone to support this <span class='text-[var(--text-accent)]'>industry-leading Apple-developed video codec,</span> which offers the highest level of control and quality.",
     width: "70vh",
     height: "90%",
   },
   {
     img: "/img/VideoSider/vsl2.jpg",
-    text: "Pro workflows. Support for a wider color gamut with Apple Log 2, broadcast frame rates, and recording open gate.",
+    text: "<span class='text-[var(--text-accent)]'>Pro workflows. </span> Support for a wider color gamut with Apple Log 2, broadcast frame rates, and recording open gate.",
     width: "75vh",
     height: "90%",
   },
   {
     img: "/img/VideoSider/vsl3.jpg",
-    text: "Genlock and timecode support. Allows superprecise video synchronization, which is useful for content creators and Hollywood productions alike. Supported via the new Blackmagic Camera ProDock.",
+    text: "<span class='text-[var(--text-accent)]'>Genlock and timecode support.</span> Allows superprecise video synchronization, which is useful for content creators and Hollywood productions alike. Supported via the new Blackmagic Camera ProDock.",
     width: "100%",
     height: "90%",
   },
   {
     img: "/img/VideoSider/vsl4.jpg",
-    text: "4K 120 fps Dolby Vision. Adds stunning cinematic quality with a combination of high resolution and higher frame rates.",
+    text: "<span class='text-[var(--text-accent)]'>4K 120 fps Dolby Vision.</span> Adds stunning cinematic quality with a combination of high resolution and higher frame rates.",
     width: "70vh",
     height: "65vh",
   },
 ];
 
 export default function NormalCarouselVideoSection() {
-  /** Current active slide index */
+  /** Current active slide index (used for transform offset + highlighting UI). */
   const [current, setCurrent] = useState(0);
 
-  /** Device state — determines mobile vs desktop behavior */
+  /** Tracks whether the viewport is mobile (<768px). Adjusts layout behavior. */
   const [isMobile, setIsMobile] = useState(false);
 
-  /** Stores measured widths of each slide (desktop only) */
+  /** Stores measured widths of desktop slides for accurate translation offsets. */
   const [slideWidths, setSlideWidths] = useState<number[]>([]);
 
-  /** Refs to each slide container for measurement */
+  /** Refs used to capture DOM element width of each slide. */
   const slideRefs = useRef<HTMLDivElement[]>([]);
 
   /**
-   * Detects viewport size and updates mobile state.
-   * Runs on initial load and window resize.
+   * Handles responsive logic by watching viewport width.
+   * Runs on mount and updates on every window resize.
    */
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
-    handleResize();
+    handleResize(); // Initialize state on component mount
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   /**
-   * Measures and stores slide widths after render.
-   * Only applies to desktop layout for accurate translation.
+   * Measures slide widths for desktop layout.
+   * Uses refs to calculate pixel-based offsets for each slide.
+   * Only runs in desktop mode (isMobile === false).
    */
   useEffect(() => {
     if (!isMobile && slideRefs.current.length) {
@@ -82,60 +91,77 @@ export default function NormalCarouselVideoSection() {
     }
   }, [isMobile]);
 
-  /** Advances carousel to the next slide */
+  /** Navigate forward to next slide (wraps around at end). */
   const handleNext = () => {
     setCurrent((prev) => (prev + 1) % slides.length);
   };
 
-  /** Moves carousel to the previous slide */
+  /** Navigate backward to previous slide (wraps around from start). */
   const handlePrev = () => {
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
   /**
-   * Computes horizontal translation offset for smooth transitions.
-   * - Mobile: Uses percentage-based transform.
-   * - Desktop: Uses pixel-based transform with margin adjustment.
+   * Computes the horizontal translation for the slide container.
+   *
+   * Mobile:
+   * - Uses percentage-based movement (98% per slide).
+   *
+   * Desktop:
+   * - Uses measured pixel widths to compute exact offset.
+   * - Adds margin scaling for accurate spacing during translation.
    */
   const getTranslateX = () => {
+    // Mobile: simple percentage translation
     if (isMobile) return current * 100;
+
+    // Desktop: wait for widths to be fully measured
     if (!slideWidths.length) return 0;
+
+    // Margin used between slides (derived from first slide width * 3%)
     const margin = (slideRefs.current[0]?.offsetWidth || 0) * 0.03;
-    return slideWidths.slice(0, current).reduce((a, b) => a + b + margin * 2, 0);
+
+    // Sum widths up to the current slide, including outer margins
+    return slideWidths.slice(0, current).reduce((total, w) => total + w + margin * 2, 0);
   };
 
   return (
-    <section className="w-full relative bg-[var(--color-black)] text-[var(--color-text)] py-20 overflow-hidden">
+    <section className="w-full relative bg-[var(--color-background)] text-[var(--color-text)] py-5 sm:py-20 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6 md:px-8 my-10">
-        {/* Section Title */}
-        <h2 className="text-3xl md:text-4xl font-semibold mb-8 text-left text-[var(--color-white)]">
-          Pro results down to the pixel.
+        
+        {/* Title Placeholder (intentionally unused but kept for layout consistency) */}
+        <h2 className="title-text text-left ">
+          {/* Not Used */}
         </h2>
 
-        {/* Carousel Wrapper */}
+        {/* Main Carousel Container */}
         <div className="relative">
           <motion.div
             className="flex transition-transform duration-700 ease-in-out cursor-pointer"
             style={{
+              // Applies transform dynamically based on device type
               transform: isMobile
                 ? `translateX(-${current * 98}%)`
                 : `translateX(-${getTranslateX()}px)`,
             }}
           >
-            {/* Individual Slide */}
+            {/* Slide Loop — Renders each slide with its image + caption */}
             {slides.map((slide, index) => (
               <div
                 key={index}
                 ref={(el) => {
                   slideRefs.current[index] = el!;
                 }}
-                className={`flex-shrink-0 mx-[1.5%] rounded-3xl overflow-hidden relative ${
+                className={`flex-shrink-0 mx-[1.5%] rounded-3xl relative ${
                   isMobile ? "w-[85vw]" : ""
                 }`}
+                // Desktop slides use dynamic pixel width from slide config
                 style={!isMobile ? { width: slide.width } : {}}
-                onClick={() => setCurrent(index)}
+                onClick={() => setCurrent(index)} // Clicking a slide activates it
               >
-                {/* Image Container */}
+                {/* ===========================
+                    Image Section
+                   =========================== */}
                 <div
                   className="relative w-full"
                   style={{ height: isMobile ? "70vw" : slide.height }}
@@ -144,46 +170,54 @@ export default function NormalCarouselVideoSection() {
                     src={slide.img}
                     alt={`slide-${index}`}
                     fill
-                    className="object-cover rounded-3xl"
+                    className="object-cover rounded-3xl shadow-[0_20px_40px_-10px_var(--color-black)]"
                   />
                 </div>
 
-                {/* Caption Text */}
-                <p className="mt-4 px-5 md:px-2 mb-10 text-base md:text-lg leading-relaxed text-[var(--color-white)]/70 font-semibold">
-                  {slide.text}
-                </p>
+                {/* ===========================
+                    Slide Text / Caption
+                   =========================== */}
+                <p
+                  className="my-8 mx-5 desc-text-static leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: slide.text }}
+                />
               </div>
             ))}
           </motion.div>
         </div>
 
-        {/* Pagination Dots */}
-        <div className="flex justify-center mt-6 space-x-2">
+        {/* Pagination Dots — Indicates current slide */}
+        <div className="flex transform -translate-y-1/2 sm:mt-30 justify-center space-x-2">
           {slides.map((_, index) => (
             <button
               key={index}
               onClick={() => setCurrent(index)}
-              className={`w-3 h-3 rounded-full transition ${
+              className={`w-3 h-3 cursor-pointer rounded-full transition ${
                 current === index
-                  ? "bg-[var(--color-white)]"
-                  : "bg-[var(--color-white)]/30"
+                  ? "bg-[var(--color-accent)] scale-135"
+                  : "bg-[var(--color-foreground)]/30 scale-100"
               }`}
             />
           ))}
         </div>
 
-        {/* Navigation Controls */}
-        <div className="absolute right-[15%] flex flex-row gap-2">
+        {/* Navigation Arrows — Prev & Next buttons */}
+        <div className="absolute right-[5%] sm:right-[15%] flex flex-row gap-2">
+          {/* Previous Button */}
           <button
             onClick={handlePrev}
-            className="transform -translate-y-1/2 bg-[var(--color-white)]/20 hover:bg-[var(--color-white)]/40 text-[var(--color-white)] rounded-full w-10 h-10 flex items-center justify-center z-20"
+            className="transform -translate-y-1/2 text-2xl right-14 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)]
+             rounded-full w-10 h-10 flex items-center justify-center z-20"
             aria-label="Previous slide"
           >
             ‹
           </button>
+
+          {/* Next Button */}
           <button
             onClick={handleNext}
-            className="transform -translate-y-1/2 bg-[var(--color-white)]/20 hover:bg-[var(--color-white)]/40 text-[var(--color-white)] rounded-full w-10 h-10 flex items-center justify-center z-20"
+            className="transform -translate-y-1/2 text-2xl right-14 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)]
+             rounded-full w-10 h-10 flex items-center justify-center z-20"
             aria-label="Next slide"
           >
             ›

@@ -6,33 +6,38 @@ import Image from "next/image";
 /**
  * EnvironmentSection Component
  * -----------------------------------------------------
- * Displays environmental impact information cards for the iPhone 17 Pro series.
- * Each card contains a title, subtitle, icon, and detailed description, and opens
- * a modal popup with more information when clicked.
+ * Displays a set of sustainability-focused information cards
+ * for the iPhone 17 Pro series. Each card highlights a specific
+ * environmental initiative and opens a modal containing more
+ * detailed content when selected.
  * 
  * Features:
- * - Uses Framer Motion for smooth modal transitions.
- * - Utilizes Next/Image for optimized image rendering.
- * - Fully responsive grid layout for desktop and mobile.
- *--------------------------------------------------------
+ * - Clean card-based layout using TailwindCSS.
+ * - Smooth modal open/close animations via Framer Motion.
+ * - Lightweight and responsive design.
+ * - Fully optimized images using Next/Image.
+ * - Accessible interactive elements with clear visual cues.
+ * -----------------------------------------------------
  */
-
 
 /**
- * Interface representing a single card's data structure
+ * Interface representing the structure for each environmental detail card.
+ * Ensures consistency and strong type-checking when mapping card data.
  */
 interface CardData {
-  id: number;           // Unique identifier for the card
-  title: string;        // Main title of the card
-  subtitle: string;     // Subtitle or emphasized text
-  secondtitle: string;  // Optional secondary title
-  color: string;        // Tailwind class for accent color
-  icon: string;         // Path to icon image
-  description: string;  // Detailed description to display in popup
+  id: number;           // Unique numeric identifier
+  title: string;        // Primary heading title
+  subtitle: string;     // Highlighted accent subtitle
+  secondtitle: string;  // Additional inline title segment
+  color: string;        // TailwindCSS class for accent color
+  icon: string;         // Path to the icon displayed on card
+  description: string;  // Detailed explanation shown in modal
 }
 
 /**
- * Array of card objects representing environmental info
+ * Static list of environmental information cards.
+ * Each object contains all text, icons, and color data
+ * necessary for both the card preview and the popup content.
  */
 const cards: CardData[] = [
   {
@@ -101,53 +106,54 @@ Learn more about recycling
 ];
 
 /**
- * EnvironmentSection Component
- * --------------------------------------------------
- * Displays environmental information cards for iPhone 17 Pro series.
- * Allows users to click a card to open a detailed popup modal.
+ * Main EnvironmentSection component.
+ * Renders the cards and handles modal open/close logic.
  */
 export default function EnvironmentSection() {
-  // State to manage currently selected card for popup
+  // Holds the card currently selected by the user.
+  // If null, no modal is displayed.
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
 
   return (
-    <section className="relative text-[var(--color-black)] bg-[var(--color-white)]/95 py-16 text-center px-6">
-      {/* Section Header */}
+    <section className="relative text-[var(--text-inverse)] bg-[var(--color-foreground)] py-16 text-center px-6">
+      {/* ----- Section Header ----- */}
       <h2 className="text-4xl md:text-5xl font-semibold mb-2">
         iPhone 17 Pro and the environment.
       </h2>
-      <p className="text-blue-600 mt-3 text-sm mb-10">
+
+      <p className="text-[var(--color-link)] mt-3 text-sm mb-10">
         Learn more in our Product Environmental Report (PDF)
       </p>
 
-      {/* --- Card Grid --- */}
+      {/* ----- Card Grid Layout ----- */}
       <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
         {cards.map((card) => (
           <div
             key={card.id}
-            onClick={() => setSelectedCard(card)}
+            onClick={() => setSelectedCard(card)} // Open modal with selected card
             className="relative bg-[var(--color-white)] shadow-sm rounded-2xl p-8 text-left 
             cursor-pointer transition-all hover:scale-[1.03] duration-500 hover:shadow-md"
           >
-            {/* Icon */}
-            <Image
-              src={card.icon}
-              alt={`${card.title} icon`}
-              width={45}
-              height={32}
-              className="mb-2"
-            />
+            {/* Card Icon */}
+           <div className="relative w-12 h-12 mb-2">
+          <Image
+            src={card.icon}
+            alt={`${card.title} icon`}
+            fill
+            className="object-contain" // keeps SVG aspect ratio
+          />
+        </div>
 
-            {/* Card Text */}
-            <p className="text-xl pr-3 font-extrabold mb-2 leading-snug">
+            {/* Card Title & Subtitle */}
+            <p className="text-xl pr-3 text-[var(--color-black)] font-extrabold mb-2 leading-snug">
               {card.title}{" "}
-              <span className={`text-lg  ${card.color}`}>
+              <span className={`text-lg ${card.color}`}>
                 {card.subtitle}
               </span>
               {card.secondtitle}
             </p>
 
-            {/* Plus Button Indicator */}
+            {/* Floating Plus Button Indicator */}
             <div className="absolute bottom-5 right-5 bg-[var(--color-black)] text-[var(--color-white)] rounded-full w-8 h-8 flex items-center justify-center">
               <Plus size={18} />
             </div>
@@ -155,35 +161,38 @@ export default function EnvironmentSection() {
         ))}
       </div>
 
-      {/* --- Popup Modal --- */}
+      {/* ----- Popup Modal (Framer Motion Animated) ----- */}
       <AnimatePresence>
         {selectedCard && (
           <motion.div
             className="fixed inset-0 bg-[var(--color-black)]/5 backdrop-blur-xl bg-opacity-50 flex items-center justify-center z-50"
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 0 }}        // Fade in overlay
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0 }}           // Fade out overlay
           >
             <motion.div
-              className="bg-white rounded-3xl max-w-2xl w-full mx-4 p-8 relative text-left overflow-y-auto max-h-[80vh]"
-              initial={{ scale: 0.9, opacity: 0 }}
+              className="bg-[var(--color-white)] rounded-3xl max-w-2xl w-full mx-4 p-8 relative text-left overflow-y-auto max-h-[80vh]"
+              initial={{ scale: 0.9, opacity: 0 }}   // Zoom-in animation
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.9, opacity: 0 }}       // Zoom-out animation
               transition={{ duration: 0.3 }}
             >
-              {/* Close Button */}
+              {/* Close Button (top-right corner) */}
               <button
                 className="absolute top-4 right-4 bg-[var(--color-black)]/95 text-[var(--color-white)] rounded-full p-2"
-                onClick={() => setSelectedCard(null)}
+                onClick={() => setSelectedCard(null)} // Close modal
               >
                 <X size={20} />
               </button>
 
-              {/* Popup Content */}
+              {/* Modal Content */}
               <div className="prose max-w-none text-[var(--color-black)]/95 whitespace-pre-line">
+                {/* Extracts the heading from the first non-empty line of the description */}
                 <h2 className="text-2xl font-bold mb-4">
                   {selectedCard.description.split("\n")[1]}
                 </h2>
+
+                {/* Full description text */}
                 <p>{selectedCard.description}</p>
               </div>
             </motion.div>
