@@ -19,7 +19,17 @@ import { useEffect, useRef, useState } from 'react';
  * ------------------------------------------------------
  */
 
-export default function GlowHeroSection() {
+export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void }) {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = "/img/iphonealum.png";
+    img.onload = () => {
+      setLoaded(true);
+      onLoaded?.();
+    };
+  }, [onLoaded]);
 
 /** Ref to the canvas element for dynamic wave drawing */
   const canvasRef = useRef<HTMLCanvasElement>(null);

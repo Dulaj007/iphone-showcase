@@ -36,6 +36,7 @@ import WorthUpgradeSection from "@/components/sections/WorthUpgradeSection";
 
 // Custom hooks and partial components
 import Navbar from "@/components/partials/navBar";
+import SplashScreen from "@/components/splashscreen/SplashScreen";
 
 // ✅ Lazy-loaded heavy components
 // These components are dynamically imported for performance optimization (no SSR)
@@ -70,6 +71,8 @@ gsap.registerPlugin(ScrollTrigger);
  */
 export default function HomePage() {
   const statsRef = useRef<Stats | null>(null); // Ref to store Stats.js instance
+
+  const [heroLoaded, setHeroLoaded] = useState(false);
  
   const [THEME_COLOR, setThemeColor] = useState<typeof ORANGE_COLOR | typeof LIGHT_COLOR>(ORANGE_COLOR); // Current theme color
 
@@ -214,7 +217,7 @@ export default function HomePage() {
 
     if (!mounted || !isMobile) return null;
 
-    return <GlowHeroSection />;
+    return <GlowHeroSection onLoaded={() => setHeroLoaded(true)} />;
   }
 
   /**
@@ -258,7 +261,11 @@ export default function HomePage() {
    * Main render
    */
   return (
-    <main className="relative">
+    <>
+    <SplashScreen isLoaded={heroLoaded} />
+   
+     <main className={`relative transition-opacity duration-700 ${heroLoaded ? "opacity-100" : "opacity-0"}`}>
+      
       {/* Navbar with theme toggle */}
       <Navbar
         onToggleColor={() => {
@@ -276,6 +283,7 @@ export default function HomePage() {
           fontSize={FONT_VALUE}
           themeColor={THEME_COLOR}
           positionValue={POSITION_VALUE}
+          onLoaded={() => setHeroLoaded(true)}
         />
       </section>
 
@@ -303,6 +311,6 @@ export default function HomePage() {
       <AccessoriesSection />
       <BuyInfoSection />
       <EnvironmentSection />
-    </main>
+    </main> </>
   );
 }
