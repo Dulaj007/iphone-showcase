@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from "react";
+import React, { useEffect, useRef } from "react";
 
 const Starfield: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -6,6 +6,7 @@ const Starfield: React.FC = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -146,20 +147,15 @@ const Starfield: React.FC = () => {
       }
     }
 
-    /** ----------------- Canvas Setup ----------------- */
+    /** ----------------- Setup Canvas ----------------- */
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
     const starCount = isMobile ? 150 : 300;
     const staticStarCount = isMobile ? 50 : 150;
 
-    // Moving stars
-    let movingStars: Star[] = [];
-    for (let i = 0; i < starCount; i++) movingStars.push(new Star(true));
-
-    // Static stars pre-rendered to offscreen canvas
-    const staticStars: Star[] = [];
-    for (let i = 0; i < staticStarCount; i++) staticStars.push(new Star(false));
+    const movingStars: Star[] = Array.from({ length: starCount }, () => new Star(true));
+    const staticStars: Star[] = Array.from({ length: staticStarCount }, () => new Star(false));
 
     const staticStarCanvas = document.createElement("canvas");
     staticStarCanvas.width = canvas.width;
@@ -167,7 +163,6 @@ const Starfield: React.FC = () => {
     const staticCtx = staticStarCanvas.getContext("2d")!;
     staticStars.forEach((s) => s.draw(staticCtx));
 
-    // Asteroids
     let asteroids: Asteroid[] = isMobile ? [] : [new Asteroid()];
     let lastAsteroidTime = 0;
     let nextAsteroidDelay = 2000 + Math.random() * 3000;
@@ -182,24 +177,19 @@ const Starfield: React.FC = () => {
       lastFrame = time;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Draw static stars
       ctx.drawImage(staticStarCanvas, 0, 0);
 
-      // Update moving stars
       movingStars.forEach((s) => {
         s.update();
         s.draw(ctx);
       });
 
-      // Spawn asteroid if needed (less frequent on mobile)
       if (time - lastAsteroidTime > nextAsteroidDelay && asteroids.length < (isMobile ? 1 : 1)) {
         asteroids.push(new Asteroid());
         lastAsteroidTime = time;
         nextAsteroidDelay = 2000 + Math.random() * 3000;
       }
 
-      // Update asteroids
       for (let i = asteroids.length - 1; i >= 0; i--) {
         const a = asteroids[i];
         a.update();
@@ -211,12 +201,11 @@ const Starfield: React.FC = () => {
     };
     requestAnimationFrame(animate);
 
-    /** ----------------- Responsive Resize ----------------- */
+    /** ----------------- Handle Resize ----------------- */
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      // Recompute static stars
       staticStarCanvas.width = canvas.width;
       staticStarCanvas.height = canvas.height;
       staticCtx.clearRect(0, 0, canvas.width, canvas.height);
@@ -226,9 +215,10 @@ const Starfield: React.FC = () => {
       movingStars.forEach((s) => s.reset());
       asteroids = [];
     };
+
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, []); // ✅ Empty array is fine; all variables are internal
 
   return (
     <canvas
