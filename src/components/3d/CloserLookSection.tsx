@@ -7,7 +7,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import * as THREE from "three";
-
+import { useMemo } from "react";
 /**
  * CloserLookSection Component
  * --------------------------------------------------
@@ -30,39 +30,19 @@ import * as THREE from "three";
  * Props:
  * - modelPath: string → path to the GLTF model to load.
  */
-function PhoneModel({ modelPath }: { modelPath: string }) {
-  const gltf = useLoader(GLTFLoader, modelPath); // Load the 3D model
-  const modelRef = useRef<THREE.Group>(null!); // Ref to access the model in the scene
+export function PhoneModel({ modelPath }: { modelPath: string }) {
+  // Load model once (cached globally by Three.js)
+  const gltf = useLoader(GLTFLoader, modelPath);
 
-  // Cleanup function to dispose geometries and materials
-useEffect(() => {
-  const currentModel = modelRef.current; // capture ref
-  return () => {
-    if (currentModel) {
-     currentModel.traverse((child: THREE.Object3D) => {
-  if ((child as THREE.Mesh).isMesh) {
-    const mesh = child as THREE.Mesh;
-    mesh.geometry?.dispose();
-    if (Array.isArray(mesh.material)) {
-      (mesh.material as THREE.Material[]).forEach((m) => m.dispose());
-    } else {
-      (mesh.material as THREE.Material).dispose();
-    }
-  }
-});
-
-    }
-  };
-}, []);
-
+  // Clone scene so we don't modify or dispose the cached version
+  const clonedScene = useMemo(() => gltf.scene.clone(true), [gltf]);
 
   return (
     <primitive
-      ref={modelRef}
-      object={gltf.scene} // Attach the m 3D scene
-      scale={12} // Scale up the model for better visibility
+      object={clonedScene}
+      scale={12}
       position={[0, 0, 0]}
-      rotation={[0, Math.PI, 0]} // Rotate to face forward
+      rotation={[0, Math.PI, 0]}
     />
   );
 }

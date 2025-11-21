@@ -1,12 +1,17 @@
 "use client";
 
 import { useThree, Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { useGLTF, Environment, Text } from "@react-three/drei";
+import {  Environment, Text } from "@react-three/drei";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { useInView } from "react-intersection-observer";
 import * as THREE from "three"; 
 import { GLTF } from 'three-stdlib';
+import { useGLTF } from "@react-three/drei";
+
+// Preload the GLTF model to avoid jank
+useGLTF.preload("/models/iphone17org.glb");
+
 
 
 /**
@@ -151,9 +156,16 @@ function CameraAnimator() {
  */
 
 
-function IPhoneModel() {
+function IPhoneModel({ onLoaded }: { onLoaded?: () => void }) {
   const { scene } = useGLTF("/models/iphone17org.glb") as GLTF;
+  
   const phoneRef = useRef<THREE.Group>(null!);
+
+   useEffect(() => {
+    if (scene && onLoaded) {
+      onLoaded();
+    }
+  }, [scene, onLoaded]);
 
   // Quaternions for smooth scroll-driven rotations
   const startQuat = new THREE.Quaternion().setFromEuler(
@@ -539,14 +551,17 @@ type HeroCanvasBaseProps = {
   themeColor: string;
   fontSize: number;
   positionValue: [number, number, number];
+  
  
 };
 
 
-export default function HeroCanvas({ themeColor, fontSize, positionValue  }: HeroCanvasBaseProps) {
+export default function HeroCanvas({ themeColor, fontSize, positionValue, onLoaded }: HeroCanvasBaseProps & { onLoaded?: () => void }) {
+ 
   const { ref, inView } = useInView({ threshold: 0.1 });
   const [isDesktop, setIsDesktop] = useState(false);
 
+  
  useEffect(() => {
     const checkScreen = () => setIsDesktop(window.innerWidth >= 640);
     checkScreen();
@@ -566,11 +581,11 @@ export default function HeroCanvas({ themeColor, fontSize, positionValue  }: Her
           <CameraAnimator />
           <HorizonLine themeColor={themeColor} />
           <BackgroundText themeColor={themeColor} fontSize={fontSize} positionValue={positionValue} />
-          <IPhoneModel />
+          <IPhoneModel onLoaded={onLoaded} /> 
           <AppleLogoPlane themeColor={themeColor} />
           <Environment preset="warehouse" background={false} environmentIntensity={0.7} />
           <EffectComposer>
-            <Bloom intensity={0.6} luminanceThreshold={0.1} luminanceSmoothing={1.4} radius={0.8} />
+            <Bloom intensity={0.5} luminanceThreshold={0.1} luminanceSmoothing={1.4} radius={0.8} />
           </EffectComposer>
         </Suspense>
       </Canvas>
