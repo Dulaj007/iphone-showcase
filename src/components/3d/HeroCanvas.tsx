@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { GLTF, RGBELoader } from 'three-stdlib';
 import { useGLTF } from "@react-three/drei";
 import { useProgress } from "@react-three/drei";
-import {  PMREMGenerator } from "three";
+
 
 // Preload the GLTF model to avoid jank
 useGLTF.preload("/models/iphone17org.glb");
