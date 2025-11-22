@@ -263,7 +263,7 @@ export default function HomePage() {
   return (
     <>
   
-   
+     {!heroLoaded && <SplashScreen isLoaded={heroLoaded} />}
      <main className={`relative ${heroLoaded ? "opacity-100" : "opacity-0"}`}>
       
       {/* Navbar with theme toggle */}
