@@ -37,6 +37,7 @@ import WorthUpgradeSection from "@/components/sections/WorthUpgradeSection";
 // Custom hooks and partial components
 import Navbar from "@/components/partials/navBar";
 import SplashScreen from "@/components/splashscreen/SplashScreen";
+import { useProgress } from "@react-three/drei";
 
 // ✅ Lazy-loaded heavy components
 // These components are dynamically imported for performance optimization (no SSR)
@@ -71,6 +72,7 @@ gsap.registerPlugin(ScrollTrigger);
  */
 export default function HomePage() {
   const statsRef = useRef<Stats | null>(null); // Ref to store Stats.js instance
+const { progress } = useProgress();
 
   const [heroLoaded, setHeroLoaded] = useState(false);
  
@@ -217,7 +219,12 @@ export default function HomePage() {
 
     if (!mounted || !isMobile) return null;
 
-    return <GlowHeroSection onLoaded={() => setHeroLoaded(true)} />;
+    return <GlowHeroSection
+  progress={progress}
+  isLoaded={fullyLoaded}
+  onLoaded={() => setHeroLoaded(true)}
+/>
+;
   }
 
   /**
@@ -260,10 +267,12 @@ export default function HomePage() {
   /**
    * Main render
    */
+  const fullyLoaded = progress === 100 && heroLoaded;
   return (
     <>
   
-     {!heroLoaded && <SplashScreen isLoaded={heroLoaded} />}
+    <SplashScreen progress={progress} isLoaded={fullyLoaded} />
+
      <main className={`relative ${heroLoaded ? "opacity-100" : "opacity-0"}`}>
       
       {/* Navbar with theme toggle */}

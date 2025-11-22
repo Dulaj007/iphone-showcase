@@ -6,13 +6,13 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { useInView } from "react-intersection-observer";
 import * as THREE from "three"; 
-import { GLTF } from 'three-stdlib';
+import { GLTF, RGBELoader } from 'three-stdlib';
 import { useGLTF } from "@react-three/drei";
+import { useProgress } from "@react-three/drei";
+import {  PMREMGenerator } from "three";
 
 // Preload the GLTF model to avoid jank
 useGLTF.preload("/models/iphone17org.glb");
-
-
 
 /**
  * HeroCanvas Component
@@ -156,16 +156,11 @@ function CameraAnimator() {
  */
 
 
-function IPhoneModel({ onLoaded }: { onLoaded?: () => void }) {
+function IPhoneModel({  }: { onLoaded?: () => void }) {
   const { scene } = useGLTF("/models/iphone17org.glb") as GLTF;
   
   const phoneRef = useRef<THREE.Group>(null!);
 
-   useEffect(() => {
-    if (scene && onLoaded) {
-      onLoaded();
-    }
-  }, [scene, onLoaded]);
 
   // Quaternions for smooth scroll-driven rotations
   const startQuat = new THREE.Quaternion().setFromEuler(
@@ -177,7 +172,24 @@ function IPhoneModel({ onLoaded }: { onLoaded?: () => void }) {
   const endQuat = new THREE.Quaternion().setFromEuler(
     new THREE.Euler(Math.PI / 2, 0, Math.PI / 2)
   );
+  // Apply material tweaks once
+  useEffect(() => {
+    if (!phoneRef.current) return;
 
+    phoneRef.current.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        const mat = mesh.material as THREE.MeshStandardMaterial;
+
+        if (mat) {
+          mat.metalness = 0.4;           // More metal-like but not chrome
+          mat.roughness = 0.17;           // Softer reflections (less shiny hotspot)
+          mat.envMapIntensity = 0.22;     // Much softer HDRI reflections 🌙
+          mat.needsUpdate = true;         // Ensure realtime update
+        }
+      }
+    });
+  }, [scene]);
   // Scroll-based animation
   useScrollTrigger(() => {
     phoneRef.current.quaternion.copy(startQuat);
@@ -531,6 +543,67 @@ function ScrollIndicator() {
   );
 }
 
+/**
+ * HDRIOnlyLighting Component
+ * ------------------------------------------------------
+ * Loads an HDR environment map and applies it only for
+ * reflections and lighting — without showing the HDRI background.
+ *
+ * Features:
+ *  - PMREM processing for physically accurate lighting
+ *  - Independent control of environment brightness
+ *  - Automatic cleanup of GPU memory on unmount
+ *
+ * Recommended:
+ *  - Use with metal/roughness materials (MeshStandardMaterial)
+ *  - Adjust `scene.environmentIntensity` depending on HDR brightness
+ */
+
+function HDRIOnlyLighting() {
+  const { scene, gl } = useThree();
+
+  useEffect(() => {
+    let pmremGenerator: THREE.PMREMGenerator | null = null;
+    let envMap: THREE.Texture | null = null;
+
+    // Load HDR using RGBELoader for full lighting data
+    const loader = new RGBELoader();
+    loader.setDataType(THREE.FloatType); // Preserves HDR dynamic range
+
+    loader.load("/hdris/sunny_rose_garden_1k.hdr", (texture) => {
+      // Convert HDRI to a cubemap for PBR reflection accuracy
+      pmremGenerator = new THREE.PMREMGenerator(gl);
+      pmremGenerator.compileEquirectangularShader();
+
+      envMap = pmremGenerator.fromEquirectangular(texture).texture;
+
+      // Ensure correct reflection mapping format
+      envMap.mapping = THREE.EquirectangularReflectionMapping;
+
+      // Ensure HDR texture uses correct color profile
+      texture.colorSpace = THREE.SRGBColorSpace;
+
+      // Apply HDRI as global environment lighting
+      scene.environment = envMap;
+      scene.environmentIntensity = 0.5; 
+      // ↑ Controls HDR light and reflection strength on models
+
+      // Hide HDRI background — only use lighting data
+      scene.background = null;
+
+      // Cleanup original HDR texture (cubemap is kept)
+      texture.dispose();
+    });
+
+    // Cleanup to avoid WebGL memory leaks
+    return () => {
+      if (envMap) envMap.dispose();
+      if (pmremGenerator) pmremGenerator.dispose();
+    };
+  }, [scene, gl]);
+
+  return null;
+}
 
 
 // ------------------------
@@ -551,8 +624,7 @@ type HeroCanvasBaseProps = {
   themeColor: string;
   fontSize: number;
   positionValue: [number, number, number];
-  
- 
+
 };
 
 
@@ -560,7 +632,14 @@ export default function HeroCanvas({ themeColor, fontSize, positionValue, onLoad
  
   const { ref, inView } = useInView({ threshold: 0.1 });
   const [isDesktop, setIsDesktop] = useState(false);
+  const { progress } = useProgress(); 
 
+  useEffect(() => {
+    if (progress === 100) {
+      // Wait a frame so scene renders visibly
+      requestAnimationFrame(() => onLoaded?.());
+    }
+  }, [progress]);
   
  useEffect(() => {
     const checkScreen = () => setIsDesktop(window.innerWidth >= 640);
@@ -570,22 +649,43 @@ export default function HeroCanvas({ themeColor, fontSize, positionValue, onLoad
   }, []);
 
   if (!isDesktop) {
-    console.log("HeroCanvas skipped on mobile"); // ✅ check
+   // console.log("HeroCanvas skipped on mobile"); // No longer need this log on production
     return null;
   }
   else {
   return (
     <div id="desktop" ref={ref} className="w-full h-screen relative">
-      <Canvas camera={{ position: [0, 0.7, 6], fov: 45 }} frameloop={inView ? "always" : "never"}>
+      <Canvas camera={{ position: [0, 0.7, 6], fov: 45 }} frameloop={inView ? "always" : "never"} >
         <Suspense fallback={null}>
+          <HDRIOnlyLighting //Custom HDRI Import without background
+          />
           <CameraAnimator />
           <HorizonLine themeColor={themeColor} />
           <BackgroundText themeColor={themeColor} fontSize={fontSize} positionValue={positionValue} />
           <IPhoneModel onLoaded={onLoaded} /> 
           <AppleLogoPlane themeColor={themeColor} />
-          <Environment preset="warehouse" background={false} environmentIntensity={0.7} />
+          <directionalLight
+            position={[0, 5,4]} // Thi is the main light source give iphone colors
+            intensity={2.7}
+            color={"#ffffff"}
+          />
+          <directionalLight
+            position={[-6, 5,60]} 
+            intensity={0.05}
+            color={"#ffffff"}
+          />
+          <spotLight
+            position={[-0.4, 3.5, 2]}  // This spot light spoted to phone cameras
+            target-position={[0, 0, 0]}
+            intensity={10}             
+            distance={10}             
+            angle={Math.PI / 1.5}     
+            penumbra={1}             
+            decay={2}
+            castShadow
+          />
           <EffectComposer>
-            <Bloom intensity={0.5} luminanceThreshold={0.1} luminanceSmoothing={1.4} radius={0.8} />
+            <Bloom intensity={0.8} luminanceThreshold={0.} luminanceSmoothing={1.4} radius={0.8} />
           </EffectComposer>
         </Suspense>
       </Canvas>

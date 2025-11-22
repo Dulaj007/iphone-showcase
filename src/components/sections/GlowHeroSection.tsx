@@ -3,26 +3,66 @@ import { motion } from "framer-motion";
 import Lottie from "lottie-react";
 import { useEffect, useRef, useState } from "react";
 
-export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void }) {
-  const [loaded, setLoaded] = useState(false);
+/**
+ * GlowProps
+ * ----------
+ * progress : number (0 → 100) — loading progress passed from parent
+ * isLoaded : boolean — becomes true when progress hits 100
+ * onLoaded : optional callback fired when component becomes visible
+ */
+type GlowProps = {
+  progress: number;   // from derive progress bar (0 → 100)
+  isLoaded: boolean;  // becomes true when progress === 100
+  onLoaded?: () => void;
+};
 
+/**
+ * GlowHeroSection Component
+ * -------------------------
+ * A hero section with a canvas-based glow animation, animated text,
+ * smooth UI reveal based on loading progress, and mobile scroll indicator.
+ */
+export default function GlowHeroSection({ progress, isLoaded, onLoaded }: GlowProps) {
+  const [componentVisible, setComponentVisible] = useState(false);
+
+  /**
+   * ✔ Reveal component only after 3D scene fully loads.
+   * Prevents rendering flashes and ensures smooth page entry.
+   */
+  useEffect(() => {
+    if (isLoaded && progress === 100) {
+      setComponentVisible(true);
+      onLoaded?.();
+    }
+  }, [progress, isLoaded, onLoaded]);
+
+  /**
+   * Image Preload (fallback to avoid flashing)
+   * ------------------------------------------
+   * Preloads hero phone image to ensure smooth reveal.
+   */
+  const [imgLoaded, setImgLoaded] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.src = "/img/iphonealum.png";
-    img.onload = () => {
-      setLoaded(true);
-      onLoaded?.();
-    };
-  }, [onLoaded]);
+    img.onload = () => setImgLoaded(true);
+  }, []);
 
-  /* Canvas Ref */
+  /** Canvas reference for glow animation */
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   /**
-   * Optimized Glow Canvas Animation
-   * Lightweight + Mobile Friendly
+   * Glow Animation Effect
+   * ---------------------
+   * Handles:
+   *  - Canvas animation loop
+   *  - Responsive path count for mobile/desktop
+   *  - Dynamic resizing
    */
   useEffect(() => {
+    // Wait for progress to complete
+    if (!componentVisible) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -35,15 +75,17 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
     let t = 0;
     let frameId = 0;
 
-    // Less waves on mobile
-    let pathCount = w < 768 ? 5 : 8;
-
-    // Skip pixels for performance
+    // Mobile optimization
+    const isMobile = w < 768;
+    let pathCount = isMobile ? 5 : 8;
     const step = w < 600 ? 3 : 1;
-
-    // Mobile-friendly glow strength
     const glow = w < 600 ? 12 : 30;
 
+    /**
+     * Core draw loop
+     * ~~~~~~~~~~~~~~
+     * Generates multiple animated orange glow waves with sine/cosine motion.
+     */
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
 
@@ -51,18 +93,17 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
         .getPropertyValue("--color-background")
         .trim();
 
-      // background gradient
       const gradient = ctx.createLinearGradient(0, 0, 0, h);
       gradient.addColorStop(0, bgColor);
       gradient.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, w, h);
 
-      // Glow waves
       ctx.shadowBlur = glow;
       ctx.shadowColor = "#ff7300";
       ctx.lineWidth = 2;
 
+      // Draw glow paths
       for (let i = 0; i < pathCount; i++) {
         const offset = i * 60;
 
@@ -89,15 +130,17 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
 
     draw();
 
-    // Resize handler (throttled)
+    /**
+     * Window Resize Handler
+     * ---------------------
+     * Throttled for performance.
+     */
     let resizeTimeout: NodeJS.Timeout;
-
     const handleResize = () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
-
         pathCount = w < 768 ? 4 : 8;
       }, 150);
     };
@@ -108,10 +151,13 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(frameId);
     };
-  }, []);
+  }, [componentVisible]);
 
   /**
-   * Scroll Indicator (Optimized)
+   * ScrollIndicator Component
+   * -------------------------
+   * Uses a Lottie animation.
+   * Appears only when user is at the top of the page.
    */
   function ScrollIndicator() {
     const [visible, setVisible] = useState(true);
@@ -119,8 +165,8 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
 
     useEffect(() => {
       fetch("/json/scroll-down-2.json")
-        .then((res) => res.json())
-        .then((data) => setAnimationData(data));
+        .then((r) => r.json())
+        .then((d) => setAnimationData(d));
 
       let ticking = false;
       const handleScroll = () => {
@@ -145,32 +191,33 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
           visible ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        <Lottie
-          animationData={animationData}
-          loop
-          autoplay
-          style={{ width: 180, height: 320, opacity: 0.55 }}
-        />
+        <Lottie animationData={animationData} loop autoplay style={{ width: 180, height: 320, opacity: 0.55 }} />
       </div>
     );
   }
 
+  /** Hide hero content until everything is fully loaded */
+  if (!componentVisible) return null;
+
+  /**
+   * Final Render
+   * ------------
+   * Hero layout + glow canvas + animated content + mobile scroll indicator.
+   */
   return (
     <div id="mobile" className="relative w-full h-screen overflow-hidden text-[var(--color-text)]">
-      {/* Glow Canvas */}
+      {/* Glow Canvas Layer */}
       <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full" />
 
-      {/* Overlay */}
+      {/* Overlay Glow Pulsing Layer */}
       <motion.div
         className="absolute inset-0 bg-[var(--color-black)] mix-blend-overlay"
         animate={{ opacity: [0.5, 0.7, 0.5] }}
         transition={{ duration: 6, repeat: Infinity }}
       />
 
-      {/* Content */}
+      {/* Hero Content */}
       <div className="relative z-[20] flex flex-col items-center justify-center h-full px-4 text-center">
-
-        {/* Optimized image */}
         <img
           src="/img/iphonealum.png"
           alt="iPhone 17 Pro"
@@ -179,13 +226,9 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
           className="block w-5/6 md:w-3/6 lg:w-2/6"
         />
 
-        {/* Card */}
         <div
           className="space-y-1 backdrop-blur-xl bg-[var(--color-white)]/2 rounded-4xl p-6 sm:p-12 shadow-2xl max-w-8xl"
-          style={{
-            perspective: "1200px",
-            boxShadow: "0 25px 40px rgba(0,0,0,0.4)",
-          }}
+          style={{ perspective: "1200px", boxShadow: "0 25px 40px rgba(0,0,0,0.4)" }}
         >
           <div style={{ transform: "rotateX(15deg) rotateY(-5deg)" }}>
             <motion.h1
@@ -194,7 +237,7 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
               transition={{ duration: 0.8 }}
               className="title-text-static"
             >
-              iPhone&nbsp;17&nbsp;Pro
+              iPhone 17 Pro
             </motion.h1>
 
             <motion.p
@@ -230,7 +273,7 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
         </div>
       </div>
 
-      {/* Mobile-only scroll indicator */}
+      {/* Mobile Scroll Indicator Only */}
       <div className="sm:hidden">
         <ScrollIndicator />
       </div>
