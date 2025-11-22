@@ -90,7 +90,8 @@ export default function GlowHeroSection({ onLoaded }: { onLoaded?: () => void })
     draw();
 
     // Resize handler (throttled)
-    let resizeTimeout: any;
+    let resizeTimeout: NodeJS.Timeout;
+
     const handleResize = () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
