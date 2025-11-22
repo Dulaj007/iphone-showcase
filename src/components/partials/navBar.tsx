@@ -168,12 +168,14 @@ export default function Navbar({ onToggleColor }: NavbarProps) {
                 </p>
 
                 {/* Buy Button */}
-                <button
-                  onClick={() => (window.location.href = "/buy")}
-                  className="px-6 py-2 gradient-orange-btn bg-gradient-animate "
+                <a
+                  href="https://www.apple.com/iphone-17-pro/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-2 gradient-orange-btn bg-gradient-animate inline-block text-center"
                 >
                   Buy Now
-                </button>
+                </a>
 
                 {/* Long description (desktop only) */}
                 <p className="max-w-5xl mt-5 opacity-80 text-center text-[var(--text-secondary)] text-sm hidden lg:block">
@@ -324,12 +326,14 @@ export default function Navbar({ onToggleColor }: NavbarProps) {
                   </button>
 
                   {/* Buy anchor link */}
-                  <a
-                    href="#explore"
-                    className="relative px-5 py-1 gradient-orange-btn bg-gradient-animate"
-                  >
-                    Buy
-                  </a>
+                 <a
+                  href="https://www.apple.com/iphone-17-pro/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative px-5 py-1 gradient-orange-btn bg-gradient-animate inline-block text-center"
+                >
+                  Buy
+                </a>
                 </div>
               </>
             )}

@@ -255,10 +255,24 @@ export default function GlowHeroSection({ progress, isLoaded, onLoaded }: GlowPr
               transition={{ duration: 1 }}
               className="mt-2 flex flex-row gap-4 justify-center items-center"
             >
-              <button className="px-8 py-2 white-static-btn mt-3">Explore</button>
-              <button className="px-8 py-2 mt-3 gradient-orange-btn bg-gradient-animate relative">
-                Buy
-              </button>
+          <a
+            href="https://www.apple.com/iphone-17-pro/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-8 py-2 white-static-btn mt-3 inline-block text-center"
+          >
+            Explore
+          </a>
+
+
+          <a
+            href="https://www.apple.com/iphone-17-pro/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-8 py-2 mt-3 gradient-orange-btn bg-gradient-animate relative inline-block text-center"
+          >
+            Buy
+          </a>
             </motion.div>
 
             <motion.p
