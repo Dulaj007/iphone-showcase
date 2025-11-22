@@ -3,20 +3,49 @@
 import { JSX, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+/**
+ * Props for the SplashScreen component
+ */
 type SplashScreenProps = {
-  progress: number;   // 0 → 100 from useProgress()
-  isLoaded: boolean;  // true when progress === 100
+  progress: number;   // Loading progress (0 → 100) from useProgress()
+  isLoaded: boolean;  // True when loading is complete (progress === 100)
 };
 
+/**
+ * SplashScreen Component
+ * Displays a full-screen loading screen with a logo, animated progress bar, and percentage text.
+ * Disables page scrolling while visible.
+ */
 export default function SplashScreen({ progress, isLoaded }: SplashScreenProps): JSX.Element {
+  // State to control whether the splash screen is visible
   const [show, setShow] = useState(true);
 
+  /**
+   * Effect: Hide splash screen after loading is complete
+   * Adds a small delay (400ms) to allow fade-out animation
+   */
   useEffect(() => {
     if (isLoaded) {
-      // Delay to allow fade-out animation
       setTimeout(() => setShow(false), 400);
     }
   }, [isLoaded]);
+
+  /**
+   * Effect: Disable page scrolling while splash screen is visible
+   * Restores default scrolling when splash screen is hidden or component unmounts
+   */
+  useEffect(() => {
+    if (show) {
+      document.body.style.overflow = "hidden";   // Disable scroll
+    } else {
+      document.body.style.overflow = "";         // Restore scroll
+    }
+
+    // Cleanup: Restore scroll if component unmounts before hiding splash screen
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [show]);
 
   return (
     <AnimatePresence>
@@ -37,7 +66,7 @@ export default function SplashScreen({ progress, isLoaded }: SplashScreenProps):
 
           {/* Loading bar container */}
           <div className="w-64 h-2 bg-white/20 rounded-full overflow-hidden">
-            {/* Loading bar */}
+            {/* Animated loading bar */}
             <motion.div
               className="h-full bg-white rounded-full"
               initial={{ width: "0%" }}
@@ -46,10 +75,10 @@ export default function SplashScreen({ progress, isLoaded }: SplashScreenProps):
             />
           </div>
 
-          {/* Percentage text */}
+          {/* Loading percentage text */}
           <motion.p
             className="text-white mt-3 text-sm tracking-widest"
-            key={progress}
+            key={progress}               // Re-render on progress change
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
