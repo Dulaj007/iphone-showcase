@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import DesignSwitch from "@/components/partials/DesignSwitch";
 /**
  * Home Layout (MAIN)
  * --------------------------------------------------
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Each page renders its own <main>, so the layout must not add another one */}
         {children}
+        <DesignSwitch />
       </body>
     </html>
   );
