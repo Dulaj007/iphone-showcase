@@ -83,12 +83,19 @@ export default function NormalCarouselVideoSection() {
    * Measures slide widths for desktop layout.
    * Uses refs to calculate pixel-based offsets for each slide.
    * Only runs in desktop mode (isMobile === false).
+   *
+   * Slides are sized in vh and %, so they are measured again when the window
+   * is resized. Otherwise the carousel would stop at outdated positions.
    */
   useEffect(() => {
-    if (!isMobile && slideRefs.current.length) {
-      const widths = slideRefs.current.map((el) => el?.offsetWidth || 0);
-      setSlideWidths(widths);
-    }
+    if (isMobile) return;
+
+    const measureSlides = () =>
+      setSlideWidths(slideRefs.current.map((el) => el?.offsetWidth || 0));
+
+    measureSlides();
+    window.addEventListener("resize", measureSlides);
+    return () => window.removeEventListener("resize", measureSlides);
   }, [isMobile]);
 
   /** Navigate forward to next slide (wraps around at end). */
@@ -102,20 +109,12 @@ export default function NormalCarouselVideoSection() {
   };
 
   /**
-   * Computes the horizontal translation for the slide container.
-   *
-   * Mobile:
-   * - Uses percentage-based movement (98% per slide).
-   *
-   * Desktop:
-   * - Uses measured pixel widths to compute exact offset.
-   * - Adds margin scaling for accurate spacing during translation.
+   * Computes the horizontal translation (in px) for the desktop layout.
+   * Uses the measured slide widths plus the margins between them.
+   * Mobile does not need this, it moves 98% per slide.
    */
   const getTranslateX = () => {
-    // Mobile: simple percentage translation
-    if (isMobile) return current * 100;
-
-    // Desktop: wait for widths to be fully measured
+    // Wait for widths to be fully measured
     if (!slideWidths.length) return 0;
 
     // Margin used between slides (derived from first slide width * 3%)
