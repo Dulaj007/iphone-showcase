@@ -2,7 +2,7 @@
 
 import { Canvas, useLoader } from "@react-three/fiber";
 import { OrbitControls, Environment, ContactShadows, Html } from "@react-three/drei";
-import { Suspense, useState, useRef, useEffect } from "react";
+import { KeyboardEvent, Suspense, useState, useRef, useEffect } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -47,6 +47,9 @@ export function PhoneModel({ modelPath }: { modelPath: string }) {
   );
 }
 
+
+// Panels that can be opened. Only one is open at a time.
+type PanelName = "colors" | "aluminum" | "vapor" | "Shield" | "display" | "Camera" | "Action";
 
 /**
  * LoadingSpinner Component
@@ -109,7 +112,7 @@ export default function CloserLookSection() {
 
   // State management
   const [model, setModel] = useState("/models/iphone17org.glb"); // Current 3D model path
-  const [expandedSection, setExpandedSection] = useState<"colors" | "aluminum" | "vapor" | "Shield" | "display" | "Camera" | "Action" | null>(null); // Expanded panel
+  const [expandedSection, setExpandedSection] = useState<PanelName | null>(null); // Expanded panel
   const [selectedColor, setSelectedColor] = useState<"white" | "orange">("orange"); // Currently selected color
   const [isMobile, setIsMobile] = useState(false); // Mobile screen detection
 
@@ -138,6 +141,21 @@ export default function CloserLookSection() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  /**
+   * Props that make a panel title work like a button for keyboard and screen
+   * reader users. Mouse clicks are handled by the panel around the title.
+   */
+  const panelTitleProps = (name: PanelName) => ({
+    role: "button",
+    tabIndex: 0,
+    "aria-expanded": expandedSection === name,
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault(); // Space would scroll the page
+      setExpandedSection(expandedSection === name ? null : name);
+    },
+  });
 
   // Function to handle color selection and update 3D model
   const handleColorChange = (color: "white" | "orange") => {
@@ -280,7 +298,7 @@ export default function CloserLookSection() {
                 }}
                 transition={{ type: "spring", stiffness: 200, damping: 30 }}
               >
-                <motion.h2 layout="position">
+                <motion.h2 {...panelTitleProps("colors")} layout="position">
                   <div className="flex gap-2 pt-1 closerLook-title">
                     <div
                       className={`w-6 h-6 md:w-7 md:h-7 mb-1 rounded-full ${
@@ -296,6 +314,8 @@ export default function CloserLookSection() {
                     Choose from three bold finishes. iPhone 17 Pro shown in <b>{colorName}</b>.
                     <div className="flex gap-2 mt-2 pl-5">
                       <button
+                        aria-label="Silver"
+                        aria-pressed={selectedColor === "white"}
                         className="w-5 h-5 md:w-7 md:h-7 bg-[var(--color-white)] rounded-full"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -303,6 +323,8 @@ export default function CloserLookSection() {
                         }}
                       />
                       <button
+                        aria-label="Cosmic Orange"
+                        aria-pressed={selectedColor === "orange"}
                         className="w-5 h-5 md:w-7 md:h-7 bg-[var(--color-primary)] rounded-full"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -324,7 +346,7 @@ export default function CloserLookSection() {
                 }}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               >
-                <motion.h2 layout="position" className="flex items-center gap-2 closerLook-title">
+                <motion.h2 {...panelTitleProps("aluminum")} layout="position" className="flex items-center gap-2 closerLook-title">
                   {PlusCircleIcon} Aluminum Unibody
                 </motion.h2>
                 {expandedSection === "aluminum" && (
@@ -344,7 +366,7 @@ export default function CloserLookSection() {
                 }}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               >
-                <motion.h2 layout="position" className="flex items-center gap-2 closerLook-title">
+                <motion.h2 {...panelTitleProps("vapor")} layout="position" className="flex items-center gap-2 closerLook-title">
                   {PlusCircleIcon} Vapor chamber
                 </motion.h2>
                 {expandedSection === "vapor" && (
@@ -373,6 +395,7 @@ export default function CloserLookSection() {
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               >
                 <motion.h2
+                  {...panelTitleProps("Shield")}
                   layout="position"
                   className="flex items-center gap-2 closerLook-title"
                 >
@@ -406,6 +429,7 @@ export default function CloserLookSection() {
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               >
                 <motion.h2
+                  {...panelTitleProps("display")}
                   layout="position"
                   className="flex items-center gap-2 closerLook-title"
                 >
@@ -439,6 +463,7 @@ export default function CloserLookSection() {
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               >
                 <motion.h2
+                  {...panelTitleProps("Camera")}
                   layout="position"
                   className="flex items-center gap-2 closerLook-title"
                 >
@@ -472,6 +497,7 @@ export default function CloserLookSection() {
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               >
                 <motion.h2
+                  {...panelTitleProps("Action")}
                   layout="position"
                   className="flex items-center gap-2 closerLook-title"
                 >

@@ -163,6 +163,7 @@ export default function NormalCarouselCameraSection() {
            * ----------------------------------------------------------- */}
           <button
             onClick={handlePrev}
+            aria-label="Previous slide"
             className="absolute text-2xl right-14 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)] rounded-full w-10 h-10 flex items-center justify-center"
           >
             ‹
@@ -170,6 +171,7 @@ export default function NormalCarouselCameraSection() {
 
           <button
             onClick={handleNext}
+            aria-label="Next slide"
             className="absolute text-2xl right-2 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)]
             rounded-full w-10 h-10 flex items-center justify-center"
           >

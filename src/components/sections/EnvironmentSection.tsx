@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus } from "lucide-react";
 import Image from "next/image";
@@ -114,6 +114,34 @@ export default function EnvironmentSection() {
   // If null, no modal is displayed.
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
 
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // While the modal is open: move focus into it, close it with Escape, and
+  // give the focus back to the card that opened it afterwards.
+  useEffect(() => {
+    if (!selectedCard) return;
+
+    const openedFrom = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedCard(null);
+    };
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      openedFrom?.focus({ preventScroll: true });
+    };
+  }, [selectedCard]);
+
+  // The cards are divs, so Enter and Space have to be handled by hand
+  const handleCardKeyDown = (event: KeyboardEvent, card: CardData) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault(); // Space would scroll the page
+    setSelectedCard(card);
+  };
+
   return (
     <section className="relative text-[var(--text-inverse)] bg-[var(--color-foreground)] py-16 text-center px-6">
       {/* ----- Section Header ----- */}
@@ -130,7 +158,10 @@ export default function EnvironmentSection() {
         {cards.map((card) => (
           <div
             key={card.id}
+            role="button"
+            tabIndex={0}
             onClick={() => setSelectedCard(card)} // Open modal with selected card
+            onKeyDown={(event) => handleCardKeyDown(event, card)}
             className="relative bg-[var(--color-white)] shadow-sm rounded-2xl p-8 text-left 
             cursor-pointer transition-all hover:scale-[1.03] duration-500 hover:shadow-md"
           >
@@ -171,6 +202,9 @@ export default function EnvironmentSection() {
             exit={{ opacity: 0 }}           // Fade out overlay
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="environment-modal-title"
               className="bg-[var(--color-white)] rounded-3xl max-w-2xl w-full mx-4 p-8 relative text-left overflow-y-auto max-h-[80vh]"
               initial={{ scale: 0.9, opacity: 0 }}   // Zoom-in animation
               animate={{ scale: 1, opacity: 1 }}
@@ -179,6 +213,8 @@ export default function EnvironmentSection() {
             >
               {/* Close Button (top-right corner) */}
               <button
+                ref={closeButtonRef}
+                aria-label="Close"
                 className="absolute top-4 right-4 bg-[var(--color-black)]/95 text-[var(--color-white)] rounded-full p-2"
                 onClick={() => setSelectedCard(null)} // Close modal
               >
@@ -188,7 +224,7 @@ export default function EnvironmentSection() {
               {/* Modal Content */}
               <div className="prose max-w-none text-[var(--color-black)]/95 whitespace-pre-line">
                 {/* Extracts the heading from the first non-empty line of the description */}
-                <h2 className="text-2xl font-bold mb-4">
+                <h2 id="environment-modal-title" className="text-2xl font-bold mb-4">
                   {selectedCard.description.split("\n")[1]}
                 </h2>
 

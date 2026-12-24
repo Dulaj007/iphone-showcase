@@ -204,6 +204,7 @@ export default function CameraZoomSection() {
             {/* Scroll left button */}
             <button
               onClick={scrollLeft}
+              aria-label="Show previous zoom levels"
               className="text-[var(--color-accent)]/70 hover:text-[var(--color-accent)] transition-colors"
             >
               <ChevronLeft size={22} />
@@ -245,6 +246,7 @@ export default function CameraZoomSection() {
             {/* Scroll right button */}
             <button
               onClick={scrollRight}
+              aria-label="Show more zoom levels"
               className="text-[var(--color-accent)]/70 hover:text-[var(--color-accent)] transition-colors"
             >
               <ChevronRight size={22} />
