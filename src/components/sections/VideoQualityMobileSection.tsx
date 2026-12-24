@@ -52,7 +52,7 @@ export default function VideoQualityMobileSection() {
 
     if (isInView) {
       video.currentTime = 0; // Restart from beginning whenever re-entering
-      video.play(); // Begin playback when visible
+      video.play().catch(() => {}); // Autoplay can be blocked, or interrupted by pause()
     } else {
       video.pause(); // Pause when out of view to save resources
     }

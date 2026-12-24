@@ -1,7 +1,7 @@
 "use client";
 
 import { useThree, Canvas, useFrame, useLoader } from "@react-three/fiber";
-import {  Environment, Text } from "@react-three/drei";
+import { Text } from "@react-three/drei";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { useInView } from "react-intersection-observer";
@@ -41,9 +41,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import React from "react";
 
-// Lottie for scroll indicator animation
-import Lottie from "lottie-react";
-
+import ScrollIndicator from "@/components/partials/ScrollIndicator";
 
 // Register GSAP ScrollTrigger globally
 gsap.registerPlugin(ScrollTrigger);
@@ -100,6 +98,9 @@ function useScrollTrigger(
     if (typeof result === "function") {
       return result;
     }
+    // The caller passes the dependency list, so the linter cannot check it here.
+    // tlSetup is left out because it is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
 
@@ -156,7 +157,7 @@ function CameraAnimator() {
  */
 
 
-function IPhoneModel({  }: { onLoaded?: () => void }) {
+function IPhoneModel() {
   const { scene } = useGLTF("/models/iphone17org.glb") as GLTF;
   
   const phoneRef = useRef<THREE.Group>(null!);
@@ -252,46 +253,24 @@ function IPhoneModel({  }: { onLoaded?: () => void }) {
     return cleanupTimeline(tl);
   }, [scene]);
 
-  // Cleanup THREE geometry/material on unmount
-React.useEffect(() => {
-  const phone = phoneRef.current;
-  return () => {
-    if (phone) {
-      phone.traverse((child) => {
+  // Free the GPU memory of the model on unmount. useGLTF keeps the scene itself
+  // cached, and three.js uploads it again if the hero is mounted later.
+  useEffect(() => {
+    return () => {
+      scene.traverse((child: THREE.Object3D) => {
         if ((child as THREE.Mesh).isMesh) {
           const mesh = child as THREE.Mesh;
           mesh.geometry?.dispose();
-          if (Array.isArray(mesh.material)) mesh.material.forEach((m) => m.dispose());
-          else mesh.material?.dispose();
+
+          if (Array.isArray(mesh.material)) {
+            mesh.material.forEach((material) => material.dispose());
+          } else {
+            mesh.material?.dispose();
+          }
         }
       });
-    }
-  };
-}, []);
-
-
-useEffect(() => {
-  // Cleanup function: disposes all geometries and materials in the scene
-  return () => {
-    if (!scene) return;
-
-    scene.traverse((child: THREE.Object3D) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
-
-        // Dispose geometry
-        mesh.geometry?.dispose();
-
-        // Dispose material(s)
-        if (Array.isArray(mesh.material)) {
-          mesh.material.forEach((material) => material.dispose());
-        } else {
-          mesh.material?.dispose();
-        }
-      }
-    });
-  };
-}, [scene]);
+    };
+  }, [scene]);
 
   return (
     <primitive
@@ -492,57 +471,6 @@ function AppleLogoPlane({ themeColor }: AppleLogoPlaneProps) {
   );
 }
 
-// ------------------------
-// Scroll Lottie Animation
-// ------------------------
-/**
- * ScrollIndicator
- * ------------------------------------------------------
- * Displays a Lottie animation at bottom of screen to
- * indicate scroll direction. Hides when scrolled down.
- */
-function ScrollIndicator() {
-  const [visible, setVisible] = useState(true);
-  const [animationData, setAnimationData] = useState<object | null>(null);
-
-  useEffect(() => {
-    fetch("/json/scroll-down-2.json")
-      .then((res) => res.json())
-      .then((data) => setAnimationData(data));
-
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setVisible(window.scrollY <= 20);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  if (!animationData) return null;
-
-  return (
-    <div
-      className={`fixed bottom-3 left-1/2 -translate-x-1/2 z-[9999] transition-opacity duration-700 ease-in-out ${
-        visible ? "opacity-100" : "opacity-0 pointer-events-none"
-      }`}
-    >
-      <Lottie
-        animationData={animationData}
-        loop
-        autoplay
-        style={{ width: 200, height: 350, opacity: 0.5 }}
-      />
-    </div>
-  );
-}
-
 /**
  * HDRIOnlyLighting Component
  * ------------------------------------------------------
@@ -564,18 +492,27 @@ function HDRIOnlyLighting() {
 
   useEffect(() => {
     let pmremGenerator: THREE.PMREMGenerator | null = null;
-    let envMap: THREE.Texture | null = null;
+    let envTarget: THREE.WebGLRenderTarget | null = null;
+    let unmounted = false;
 
     // Load HDR using RGBELoader for full lighting data
     const loader = new RGBELoader();
     loader.setDataType(THREE.FloatType); // Preserves HDR dynamic range
 
     loader.load("/hdris/sunny_rose_garden_1k.hdr", (texture) => {
+      // The download can finish after unmount. Nothing would dispose the
+      // lighting data then, so drop the file instead of processing it.
+      if (unmounted) {
+        texture.dispose();
+        return;
+      }
+
       // Convert HDRI to a cubemap for PBR reflection accuracy
       pmremGenerator = new THREE.PMREMGenerator(gl);
       pmremGenerator.compileEquirectangularShader();
 
-      envMap = pmremGenerator.fromEquirectangular(texture).texture;
+      envTarget = pmremGenerator.fromEquirectangular(texture);
+      const envMap = envTarget.texture;
 
       // Ensure correct reflection mapping format
       envMap.mapping = THREE.EquirectangularReflectionMapping;
@@ -597,8 +534,9 @@ function HDRIOnlyLighting() {
 
     // Cleanup to avoid WebGL memory leaks
     return () => {
-      if (envMap) envMap.dispose();
-      if (pmremGenerator) pmremGenerator.dispose();
+      unmounted = true;
+      envTarget?.dispose(); // Also disposes the texture it holds
+      pmremGenerator?.dispose();
     };
   }, [scene, gl]);
 
@@ -639,7 +577,7 @@ export default function HeroCanvas({ themeColor, fontSize, positionValue, onLoad
       // Wait a frame so scene renders visibly
       requestAnimationFrame(() => onLoaded?.());
     }
-  }, [progress]);
+  }, [progress, onLoaded]);
   
  useEffect(() => {
     const checkScreen = () => setIsDesktop(window.innerWidth >= 640);
@@ -662,7 +600,7 @@ export default function HeroCanvas({ themeColor, fontSize, positionValue, onLoad
           <CameraAnimator />
           <HorizonLine themeColor={themeColor} />
           <BackgroundText themeColor={themeColor} fontSize={fontSize} positionValue={positionValue} />
-          <IPhoneModel onLoaded={onLoaded} /> 
+          <IPhoneModel />
           <AppleLogoPlane themeColor={themeColor} />
           <directionalLight
             position={[0, 5,4]} // Thi is the main light source give iphone colors
@@ -690,7 +628,10 @@ export default function HeroCanvas({ themeColor, fontSize, positionValue, onLoad
         </Suspense>
       </Canvas>
 
-      <ScrollIndicator />
+      <ScrollIndicator
+        className="fixed bottom-3 z-[9999]"
+        style={{ width: 200, height: 350, opacity: 0.5 }}
+      />
     </div>
   );}
 }

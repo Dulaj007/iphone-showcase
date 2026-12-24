@@ -60,7 +60,7 @@ export default function VideoQualitySection() {
     if (isInView) {
       if (video.currentTime === video.duration || video.paused) {
         video.currentTime = 0;
-        video.play();
+        video.play().catch(() => {}); // Autoplay can be blocked, or interrupted by pause()
       }
     } else {
       video.pause(); // Prevent unnecessary playback offscreen

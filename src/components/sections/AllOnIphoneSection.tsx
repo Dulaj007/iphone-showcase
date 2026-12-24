@@ -86,10 +86,16 @@ export default function AllOnIphoneSection() {
     });
 
     // Reduce spacing between the three images
-    tl.to(containerRef.current, { gap: "5", duration: 1 }, 0);
+    tl.to(containerRef.current, { gap: "5px", duration: 1 }, 0);
 
     // Slightly shrink the center image width for depth effect
     tl.to(centerImageRef.current, { width: 360, duration: 1 }, 0);
+
+    // Stop the animation and its scroll listener on unmount
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
   }, []);
 
   /** ------------------------------------------------------------------

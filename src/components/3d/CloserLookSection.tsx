@@ -6,7 +6,6 @@ import { Suspense, useState, useRef, useEffect } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import * as THREE from "three";
 import { useMemo } from "react";
 import useMediaQuery from "@/components/hooks/useMediaQuery";
 /**
@@ -25,8 +24,10 @@ import useMediaQuery from "@/components/hooks/useMediaQuery";
 /**
  * PhoneModel Component
  * --------------------------------------------------
- * Loads a GLTF 3D model of the iPhone and ensures proper cleanup of
- * geometries and materials to prevent memory leaks when component unmounts.
+ * Loads a GLTF 3D model of the iPhone and renders a copy of it.
+ * The loaded model stays in the loader cache, so switching colors back and
+ * forth does not download it again. React Three Fiber disposes the renderer
+ * when the Canvas unmounts.
  * 
  * Props:
  * - modelPath: string → path to the GLTF model to load.
@@ -179,22 +180,6 @@ export default function CloserLookSection() {
                       camera={{ position: [2, 0, 3.5], fov: 40 }}
                       shadows
                       gl={{ antialias: true }}
-                      onCreated={({ gl, scene }) => {
-                        return () => {
-                          gl.dispose();
-                          scene.traverse((child: THREE.Object3D) => {
-                            if ((child as THREE.Mesh).isMesh) {
-                              const mesh = child as THREE.Mesh;
-                              mesh.geometry?.dispose();
-                              if (Array.isArray(mesh.material)) {
-                                (mesh.material as THREE.Material[]).forEach((m) => m.dispose());
-                              } else {
-                                (mesh.material as THREE.Material).dispose();
-                              }
-                            }
-                          });
-                        };
-                      }}
                     >
                       <Suspense fallback={<LoadingSpinner />}>
                         <ambientLight intensity={0.7} />

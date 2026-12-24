@@ -1,6 +1,6 @@
 "use client";
 
-import { JSX, useEffect, useState } from "react";
+import { JSX, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 /**
@@ -20,15 +20,25 @@ export default function SplashScreen({ progress, isLoaded }: SplashScreenProps):
   // State to control whether the splash screen is visible
   const [show, setShow] = useState(true);
 
+  // Pending hide timer, kept so it can be cleared on unmount
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
   /**
    * Effect: Hide splash screen after loading is complete
    * Adds a small delay (400ms) to allow fade-out animation
+   *
+   * The timer is not cleared when isLoaded changes back to false: progress can
+   * drop below 100 when another asset starts loading, and the splash screen
+   * should still close.
    */
   useEffect(() => {
     if (isLoaded) {
-      setTimeout(() => setShow(false), 400);
+      hideTimer.current = setTimeout(() => setShow(false), 400);
     }
   }, [isLoaded]);
+
+  // Effect: Cancel a pending hide when the component unmounts
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
 
   /**
    * Effect: Disable page scrolling while splash screen is visible

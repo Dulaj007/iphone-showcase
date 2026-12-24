@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
-import Lottie from "lottie-react";
 import { useEffect, useRef, useState } from "react";
+import ScrollIndicator from "@/components/partials/ScrollIndicator";
 
 /**
  * GlowProps
@@ -39,13 +39,11 @@ export default function GlowHeroSection({ progress, isLoaded, onLoaded }: GlowPr
   /**
    * Image Preload (fallback to avoid flashing)
    * ------------------------------------------
-   * Preloads hero phone image to ensure smooth reveal.
+   * Puts the hero phone image in the browser cache before it is shown.
    */
-  const [imgLoaded, setImgLoaded] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.src = "/img/iphonealum.png";
-    img.onload = () => setImgLoaded(true);
   }, []);
 
   /** Canvas reference for glow animation */
@@ -135,7 +133,7 @@ export default function GlowHeroSection({ progress, isLoaded, onLoaded }: GlowPr
      * ---------------------
      * Throttled for performance.
      */
-    let resizeTimeout: NodeJS.Timeout;
+    let resizeTimeout: NodeJS.Timeout | undefined;
     const handleResize = () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
@@ -149,52 +147,10 @@ export default function GlowHeroSection({ progress, isLoaded, onLoaded }: GlowPr
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      clearTimeout(resizeTimeout);
       cancelAnimationFrame(frameId);
     };
   }, [componentVisible]);
-
-  /**
-   * ScrollIndicator Component
-   * -------------------------
-   * Uses a Lottie animation.
-   * Appears only when user is at the top of the page.
-   */
-  function ScrollIndicator() {
-    const [visible, setVisible] = useState(true);
-    const [animationData, setAnimationData] = useState(null);
-
-    useEffect(() => {
-      fetch("/json/scroll-down-2.json")
-        .then((r) => r.json())
-        .then((d) => setAnimationData(d));
-
-      let ticking = false;
-      const handleScroll = () => {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            setVisible(window.scrollY <= 20);
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-
-      window.addEventListener("scroll", handleScroll);
-      return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
-
-    if (!animationData) return null;
-
-    return (
-      <div
-        className={`absolute bottom-1 left-1/2 -translate-x-1/2 z-[10] transition-opacity duration-700 ${
-          visible ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <Lottie animationData={animationData} loop autoplay style={{ width: 180, height: 320, opacity: 0.55 }} />
-      </div>
-    );
-  }
 
   /** Hide hero content until everything is fully loaded */
   if (!componentVisible) return null;
@@ -289,7 +245,10 @@ export default function GlowHeroSection({ progress, isLoaded, onLoaded }: GlowPr
 
       {/* Mobile Scroll Indicator Only */}
       <div className="sm:hidden">
-        <ScrollIndicator />
+        <ScrollIndicator
+          className="absolute bottom-1 z-[10]"
+          style={{ width: 180, height: 320, opacity: 0.55 }}
+        />
       </div>
     </div>
   );
