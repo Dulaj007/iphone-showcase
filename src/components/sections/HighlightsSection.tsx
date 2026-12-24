@@ -271,6 +271,8 @@ export default function HighlightsSection() {
               <button
                 key={i}
                 onClick={() => goToSlide(i)}
+                aria-label={`Go to highlight ${i + 1}`}
+                aria-current={i === current}
                 className={`relative h-2 rounded-full overflow-hidden transition-all duration-700 px-1 sm:px-2 ${
                   i === current
                     ? "w-10 sm:w-16 bg-[var(--color-white)]/70"
@@ -291,6 +293,7 @@ export default function HighlightsSection() {
           {/* Play/Pause button */}
           <button
             onClick={() => setIsPlaying(!isPlaying)}
+            aria-label={isPlaying ? "Pause highlights" : "Play highlights"}
             className="w-6 h-6 flex items-center justify-center rounded-full border border-transparent p-4 sm:p-6 backdrop-blur-sm bg-[var(--color-accent)]/20 
             text-[var(--text-primary)] hover:bg-[var(--color-accent)]/40 transition"
           >

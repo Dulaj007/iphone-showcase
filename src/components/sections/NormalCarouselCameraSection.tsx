@@ -101,6 +101,7 @@ export default function NormalCarouselCameraSection() {
           {/* Previous Slide Button */}
           <button
             onClick={handlePrev}
+            aria-label="Previous slide"
             className="absolute text-2xl right-14 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)] rounded-full w-10 h-10 flex items-center justify-center transition transform duration-300 cursor-pointer"
           >
             ‹
@@ -109,6 +110,7 @@ export default function NormalCarouselCameraSection() {
           {/* Next Slide Button */}
           <button
             onClick={handleNext}
+            aria-label="Next slide"
             className="absolute text-2xl right-2 bg-[var(--color-foreground)]/30 hover:bg-[var(--color-foreground)]/40 text-[var(--color-accent)] rounded-full w-10 h-10 flex items-center justify-center transition transform duration-300 cursor-pointer"
           >
             ›
@@ -121,6 +123,8 @@ export default function NormalCarouselCameraSection() {
             <button
               key={index}
               onClick={() => setCurrent(index)}
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={current === index}
               className={`w-3 h-3 cursor-pointer rounded-full transition ${
                 current === index
                   ? "bg-[var(--color-accent)] scale-135"

@@ -152,6 +152,7 @@ export default function AluminumunibodySection() {
         {/* Fallback Image for Mobile / Video End */}
         <motion.img
           src="/img/phonesetHd.png"
+          alt="iPhone 17 Pro aluminum unibody design"
           initial={{ opacity: isMobile ? 1 : 0, scale: 1.02 }}
           animate={{
             opacity: videoEnded || isMobile ? 1 : 0,

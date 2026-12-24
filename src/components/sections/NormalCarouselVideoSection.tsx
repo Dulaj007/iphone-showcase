@@ -191,6 +191,8 @@ export default function NormalCarouselVideoSection() {
             <button
               key={index}
               onClick={() => setCurrent(index)}
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={current === index}
               className={`w-3 h-3 cursor-pointer rounded-full transition ${
                 current === index
                   ? "bg-[var(--color-accent)] scale-135"

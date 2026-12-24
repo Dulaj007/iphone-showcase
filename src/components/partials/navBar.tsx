@@ -224,6 +224,7 @@ export default function Navbar({ onToggleColor }: NavbarProps) {
                       toggleTheme();      // Update theme mode
                       onToggleColor();    // Sync external color (e.g., 3D phone model)
                     }}
+                    aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
                     className="relative rounded-full transition hover:scale-110"
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -350,6 +351,7 @@ export default function Navbar({ onToggleColor }: NavbarProps) {
         >
           <motion.button
             onClick={handleArrowClick}
+            aria-label="Close product showcase"
             className="py-4 rounded-full px-[5rem] bg-[var(--color-white)] shadow-2xl
               mix-blend-lighten transition-all duration-300 flex items-center justify-center"
           >
