@@ -11,51 +11,49 @@ import type { Metadata } from "next";
 // Component imports
 import Footer from "@/components/partials/footer";
 
+// Production URL. Next.js uses it to turn the relative image paths below into
+// the absolute URLs that social networks need.
+const SITE_URL = "https://iphone.ydulaj.com";
+
+// Image shown when the site is shared. Width and height must match the real file.
+const SHARE_IMAGE = {
+  url: "/img/iphone17proHalfeMB.png",
+  width: 574,
+  height: 446,
+  alt: "iPhone 17 Pro Half View",
+};
+
 export const metadata: Metadata = {
   title: {
     default: "iPhone Showcase",
-    template: "Home | iPhone Showcase",
+    template: "%s | iPhone Showcase", // %s is replaced by the title of a sub page
   },
   description: "Explore the new iPhone design in 3D with smooth interactions.",
   keywords: ["iPhone", "3D Showcase", "Apple", "iPhone 17 Pro Max", "iPhone 2025"],
   authors: [{ name: "Dula Yasi" }],
-  metadataBase: new URL("https://testDomain.com"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_US",
     title: "iPhone Showcase",
     description: "Explore the new iPhone design in 3D with smooth interactions.",
-    url: "https://testDomain.com",
+    url: SITE_URL,
     siteName: "iPhone Showcase",
-    images: [
-      {
-        url: "/img/iphone17proHalfeMB.png",
-        width: 1200,
-        height: 630,
-        alt: "iPhone Showcase",
-      },
-      {
-        url: "/img/iphone17proHalfeMB.png",
-        width: 1200,
-        height: 630,
-        alt: "iPhone 17 Pro Half View",
-      },
-    ],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "iPhone Showcase",
     description: "Explore the new iPhone design in 3D with smooth interactions.",
-    images: ["/img/iphone17proHalfeMB.png", "/img/iphone17proHalfeMB.png"],
-    creator: "@yourhandle",
+    images: [SHARE_IMAGE.url],
   },
   icons: {
-    icon: "Icons/apple-logo.svg",
-    apple: "Icons/apple-logo.png",
+    icon: "/Icons/apple-logo.svg",
+    apple: "/Icons/apple-logo.png",
   },
   robots: "index, follow",
-  
 };
+
 export const viewport = {
   width: "device-width",
   initialScale: 1,
