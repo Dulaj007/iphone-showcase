@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
- * CameraResSection Component
+ * CameraZoomSection Component
  * -------------------------------------------------- 
  * Type Definition: ZoomOption
  * Defines the structure for each zoom option, including:

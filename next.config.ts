@@ -1,12 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-//output: 'export',static website
- // images: {
-   // unoptimized: true,
- // },
-};
-
+// The default Next.js settings are enough for this project
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
