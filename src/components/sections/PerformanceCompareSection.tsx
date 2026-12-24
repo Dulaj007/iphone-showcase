@@ -44,7 +44,7 @@ export default function PerformanceCompareSection() {
       { label: "Up to", value: "50% faster", desc: "6-core CPU" },
       { label: "Up to", value: "2.2x faster", desc: "6-core GPU" },
       { label: "Up to", value: "11 more hours", desc: "video playback on iPhone 17 Pro¹" },
-      { label: "Up to", value: "17 more hours", desc: "video playback on iPhone 17 Pro¹" },
+      { label: "Up to", value: "17 more hours", desc: "video playback on iPhone 17 Pro Max¹" },
     ],
     "iPhone 13 Pro Max": [
       { label: "Up to", value: "50% faster", desc: "6-core CPU" },
