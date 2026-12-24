@@ -169,9 +169,10 @@ const Starfield: React.FC = () => {
 
     /** ----------------- Animation Loop ----------------- */
     let lastFrame = 0;
+    let frameId = 0; // Latest requested frame, needed to stop the loop on unmount
     const animate = (time: number) => {
       if (isMobile && time - lastFrame < 33) {
-        requestAnimationFrame(animate);
+        frameId = requestAnimationFrame(animate);
         return;
       }
       lastFrame = time;
@@ -197,9 +198,9 @@ const Starfield: React.FC = () => {
         if (!a.active) asteroids.splice(i, 1);
       }
 
-      requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(animate);
     };
-    requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(animate);
 
     /** ----------------- Handle Resize ----------------- */
     const handleResize = () => {
@@ -217,7 +218,10 @@ const Starfield: React.FC = () => {
     };
 
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []); // ✅ Empty array is fine; all variables are internal
 
   return (

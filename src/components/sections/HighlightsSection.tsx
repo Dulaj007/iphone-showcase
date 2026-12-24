@@ -143,6 +143,9 @@ export default function HighlightsSection() {
    * Improves performance by preventing off-screen playback
    */
   useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -156,10 +159,8 @@ export default function HighlightsSection() {
       { threshold: 0.3 }
     );
 
-    if (carouselRef.current) observer.observe(carouselRef.current);
-    return () => {
-      if (carouselRef.current) observer.unobserve(carouselRef.current);
-    };
+    observer.observe(carousel);
+    return () => observer.disconnect();
   }, []);
 
   /**
