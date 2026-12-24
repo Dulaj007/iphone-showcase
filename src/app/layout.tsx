@@ -4,12 +4,9 @@ import type { Metadata } from "next";
  * Home Layout (MAIN)
  * --------------------------------------------------
  * This is the root layout for the iPhone Showcase application.
- * It wraps all pages with consistent elements like the navbar and footer,
- * applies global styles, and provides metadata for SEO and social sharing.
+ * It applies global styles and provides metadata for SEO and social sharing.
+ * Each design adds its own navbar and footer.
  */
-
-// Component imports
-import Footer from "@/components/partials/footer";
 
 // Production URL. Next.js uses it to turn the relative image paths below into
 // the absolute URLs that social networks need.
@@ -65,7 +62,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Each page renders its own <main>, so the layout must not add another one */}
         {children}
-        <Footer />
       </body>
     </html>
   );
