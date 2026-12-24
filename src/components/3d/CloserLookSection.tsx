@@ -113,7 +113,8 @@ export default function CloserLookSection() {
   const [selectedColor, setSelectedColor] = useState<"white" | "orange">("orange"); // Currently selected color
   const [isMobile, setIsMobile] = useState(false); // Mobile screen detection
 
-  // Refs for panels (for outside click detection)
+  // The whole card (3D model + panels). Rotating the phone counts as a click
+  // inside, so it does not close the open panel.
   const panelRef = useRef<HTMLDivElement>(null);
 
 
@@ -176,7 +177,7 @@ export default function CloserLookSection() {
 
       {/* Main container */}
       <div className="flex items-center justify-center">
-        <div className="relative flex flex-col md:flex-row-reverse items-center justify-center 
+        <div ref={panelRef} className="relative flex flex-col md:flex-row-reverse items-center justify-center 
                         bg-[var(--color-surface)] backdrop-blur-xl border border-white/10
                         rounded-3xl shadow-2xl shadow-black/30 h-auto w-[90%] md:h-[80vh] 
                         max-w-7xl overflow-hidden mb-10">
