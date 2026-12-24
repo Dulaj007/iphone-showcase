@@ -63,8 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-     
-        <main>{children}</main>
+        {/* Each page renders its own <main>, so the layout must not add another one */}
+        {children}
         <Footer />
       </body>
     </html>

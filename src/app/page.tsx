@@ -1,7 +1,7 @@
 "use client"; // This file is a client-side React component (Next.js 13+ feature)
 
 // React imports
-import { useRef, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
 // Third-party libraries
@@ -37,6 +37,7 @@ import WorthUpgradeSection from "@/components/sections/WorthUpgradeSection";
 // Custom hooks and partial components
 import Navbar from "@/components/partials/navBar";
 import SplashScreen from "@/components/splashscreen/SplashScreen";
+import useMediaQuery from "@/components/hooks/useMediaQuery";
 import { useProgress } from "@react-three/drei";
 
 // ✅ Lazy-loaded heavy components
@@ -52,15 +53,69 @@ const LIGHT_COLOR = "#cccccc"; // Light mode primary color
 // Font size constants for different devices
 const FONT_DESKTOP = 1.4;
 const FONT_TABLET = 0.7;
-const FONT_MOBILE = 0.3;
 
 // 3D Hero position constants for different devices
 const POSITION_DESKTOP: [number, number, number] = [0, 0.2, -3];
 const POSITION_TABLET: [number, number, number] = [0, -0.1, -3];
-const POSITION_MOBILE: [number, number, number] = [0, -0.2, -3];
 
 // ✅ Register GSAP plugin globally
 gsap.registerPlugin(ScrollTrigger);
+
+/*
+ * The helpers below live outside HomePage on purpose. A component declared inside
+ * another component is a new type on every render, so React would unmount and
+ * rebuild it each time the page state changes (loading progress, theme toggle).
+ */
+
+/**
+ * useHeroValues Hook
+ * ---------------------------------------------------
+ * Picks the 3D hero font size and position for the current screen width.
+ * There are no phone values, because HeroCanvas renders nothing on phones.
+ */
+function useHeroValues() {
+  const isDesktop = useMediaQuery("(min-width: 1224px)");
+
+  return isDesktop
+    ? { fontSize: FONT_DESKTOP, position: POSITION_DESKTOP }
+    : { fontSize: FONT_TABLET, position: POSITION_TABLET };
+}
+
+type HeroMobileProps = {
+  progress: number;     // Loading progress (0 → 100)
+  isLoaded: boolean;    // True once the hero is ready to be shown
+  onLoaded: () => void; // Called when the mobile hero becomes visible
+};
+
+/**
+ * HeroMobile Component
+ * ---------------------------------------------------
+ * Displays GlowHeroSection only on mobile devices.
+ */
+function HeroMobile(props: HeroMobileProps) {
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  return isMobile ? <GlowHeroSection {...props} /> : null;
+}
+
+/**
+ * IntroductionHome Component
+ * ---------------------------------------------------
+ * Renders IntroductionSection only on non-mobile devices.
+ */
+function IntroductionHome() {
+  const isLargeScreen = useMediaQuery("(min-width: 768px)");
+  return isLargeScreen ? <IntroductionSection /> : null;
+}
+
+/**
+ * VideoQualityHome Component
+ * ---------------------------------------------------
+ * Renders the desktop or the mobile version of the video section.
+ */
+function VideoQualityHome() {
+  const isLargeScreen = useMediaQuery("(min-width: 768px)");
+  return isLargeScreen ? <VideoQualitySection /> : <VideoQualityMobileSection />;
+}
 
 /**
  * HomePage Component
@@ -71,39 +126,15 @@ gsap.registerPlugin(ScrollTrigger);
  * FPS monitoring with Stats.js, and theme management.
  */
 export default function HomePage() {
-  const statsRef = useRef<Stats | null>(null); // Ref to store Stats.js instance
-const { progress } = useProgress();
+  const { progress } = useProgress(); // 3D asset loading progress (0 → 100)
+  const [heroLoaded, setHeroLoaded] = useState(false); // True once the hero has rendered
+  const [themeColor, setThemeColor] = useState<typeof ORANGE_COLOR | typeof LIGHT_COLOR>(ORANGE_COLOR); // Current theme color
 
-  const [heroLoaded, setHeroLoaded] = useState(false);
- 
-  const [THEME_COLOR, setThemeColor] = useState<typeof ORANGE_COLOR | typeof LIGHT_COLOR>(ORANGE_COLOR); // Current theme color
+  const { fontSize, position } = useHeroValues();
+  const fullyLoaded = progress === 100 && heroLoaded;
 
-  /**
-   * useMediaQuery Hook
-   * ---------------------------------------------------
-   * Custom hook to detect responsive breakpoints using media queries
-   */
-  function useMediaQuery(query: string) {
-    const getMatches = () => {
-      if (typeof window !== "undefined") {
-        return window.matchMedia(query).matches;
-      }
-      return false;
-    };
-
-    const [matches, setMatches] = useState(getMatches);
-
-    useEffect(() => {
-      const media = window.matchMedia(query);
-      const listener = (e: MediaQueryListEvent) => setMatches(e.matches);
-
-      setMatches(media.matches);
-      media.addEventListener("change", listener);
-      return () => media.removeEventListener("change", listener);
-    }, [query]);
-
-    return matches;
-  }
+  // Stable reference, so effects that depend on it do not run on every render
+  const handleHeroLoaded = useCallback(() => setHeroLoaded(true), []);
 
   /**
    * Smooth scrolling setup with Lenis
@@ -121,12 +152,13 @@ const { progress } = useProgress();
       lerp: 0.1,
     });
 
+    let frameId = 0;
     function raf(time: number) {
       lenis.raf(time);
       ScrollTrigger.update();
-      requestAnimationFrame(raf);
+      frameId = requestAnimationFrame(raf);
     }
-    requestAnimationFrame(raf);
+    frameId = requestAnimationFrame(raf);
 
     // ScrollTrigger scroller proxy for Lenis
     ScrollTrigger.scrollerProxy(document.body, {
@@ -139,10 +171,14 @@ const { progress } = useProgress();
       },
     });
 
-    ScrollTrigger.addEventListener("refresh", () => lenis.resize());
+    // Named handler, so the same function can be removed on unmount
+    const handleRefresh = () => lenis.resize();
+    ScrollTrigger.addEventListener("refresh", handleRefresh);
     ScrollTrigger.refresh();
 
     return () => {
+      cancelAnimationFrame(frameId);
+      ScrollTrigger.removeEventListener("refresh", handleRefresh);
       lenis.destroy();
       ScrollTrigger.killAll();
     };
@@ -161,120 +197,30 @@ const { progress } = useProgress();
     stats.dom.style.left = "0px";
     stats.dom.style.zIndex = "9999";
     document.body.appendChild(stats.dom);
-    statsRef.current = stats;
 
+    let frameId = 0;
     const animate = () => {
       stats.begin();
       stats.end();
-      requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(animate);
     };
-    requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(animate);
 
     return () => {
+      cancelAnimationFrame(frameId);
       document.body.removeChild(stats.dom);
     };
   }, []);
 
   /**
-   * Responsive Hero section values
-   * ---------------------------------------------------
-   * Determines font size and 3D position based on device
-   */
-  function useHeroValues() {
-    const isTablet = useMediaQuery(" (max-width: 1224px)");
-    const isDesktop = useMediaQuery("(min-width: 1224px)");
-    const isMobile = useMediaQuery("(max-width: 768px)");
-
-    let FONT_VALUE = FONT_MOBILE;
-    let POSITION_VALUE = POSITION_MOBILE;
-
-    if (isDesktop) {
-      FONT_VALUE = FONT_DESKTOP;
-      POSITION_VALUE = POSITION_DESKTOP;
-    } else if (isTablet) {
-      FONT_VALUE = FONT_TABLET;
-      POSITION_VALUE = POSITION_TABLET;
-    } else if (isMobile) {
-      FONT_VALUE = FONT_MOBILE;
-      POSITION_VALUE = POSITION_MOBILE;
-    }
-
-    return { FONT_VALUE, POSITION_VALUE };
-  }
-
-  const { FONT_VALUE, POSITION_VALUE } = useHeroValues();
-
-  /**
-   * HeroMobile Component
-   * ---------------------------------------------------
-   * Displays GlowHeroSection only for mobile devices
-   */
-  function HeroMobile() {
-    const [mounted, setMounted] = useState(false);
-    const isMobile = useMediaQuery("(max-width: 768px)");
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
-
-    if (!mounted || !isMobile) return null;
-
-    return <GlowHeroSection
-  progress={progress}
-  isLoaded={fullyLoaded}
-  onLoaded={() => setHeroLoaded(true)}
-/>
-;
-  }
-
-  /**
-   * IntroductionHome Component
-   * ---------------------------------------------------
-   * Renders IntroductionSection only on non-mobile devices
-   */
-  function IntroductionHome() {
-    const [mounted, setMounted] = useState(false);
-    const isMobile = useMediaQuery("(min-width: 768px)");
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
-
-    if (!mounted || !isMobile) return null;
-
-    return <IntroductionSection />;
-  }
-
-  /**
-   * VideoQualityHome Component
-   * ---------------------------------------------------
-   * Renders either VideoQualitySection or VideoQualityMobileSection
-   * depending on device width
-   */
-  function VideoQualityHome() {
-    const [mounted, setMounted] = useState(false);
-    const isMobile = useMediaQuery("(min-width: 768px)");
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
-
-    if (!mounted || !isMobile) return <VideoQualityMobileSection />;
-
-    return <VideoQualitySection />;
-  }
-
-  /**
    * Main render
    */
-  const fullyLoaded = progress === 100 && heroLoaded;
   return (
     <>
-  
     <SplashScreen progress={progress} isLoaded={fullyLoaded} />
 
-     <main className={`relative ${heroLoaded ? "opacity-100" : "opacity-0"}`}>
-      
+    {/* Hidden until the hero is ready, so nothing flashes behind the splash screen */}
+    <main className={`relative ${heroLoaded ? "opacity-100" : "opacity-0"}`}>
       {/* Navbar with theme toggle */}
       <Navbar
         onToggleColor={() => {
@@ -287,12 +233,12 @@ const { progress } = useProgress();
 
       {/* Hero Section */}
       <section id="hero" className="relative w-full">
-        <HeroMobile />
+        <HeroMobile progress={progress} isLoaded={fullyLoaded} onLoaded={handleHeroLoaded} />
         <HeroCanvas
-          fontSize={FONT_VALUE}
-          themeColor={THEME_COLOR}
-          positionValue={POSITION_VALUE}
-          onLoaded={() => setHeroLoaded(true)}
+          fontSize={fontSize}
+          themeColor={themeColor}
+          positionValue={position}
+          onLoaded={handleHeroLoaded}
         />
       </section>
 
@@ -320,6 +266,7 @@ const { progress } = useProgress();
       <AccessoriesSection />
       <BuyInfoSection />
       <EnvironmentSection />
-    </main> </>
+    </main>
+    </>
   );
 }

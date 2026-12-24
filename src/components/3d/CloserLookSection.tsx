@@ -8,6 +8,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import * as THREE from "three";
 import { useMemo } from "react";
+import useMediaQuery from "@/components/hooks/useMediaQuery";
 /**
  * CloserLookSection Component
  * --------------------------------------------------
@@ -63,27 +64,6 @@ function LoadingSpinner() {
       </div>
     </Html>
   );
-}
-
-
-/**
- * useMediaQuery Hook
- * --------------------------------------------------
- * Custom React hook to detect media query changes (e.g., desktop vs mobile).
- * Returns a boolean indicating whether the media query currently matches.
- */
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const listener = () => setMatches(media.matches);
-    listener(); // Set initial state on mount
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, [query]);
-
-  return matches;
 }
 
 
