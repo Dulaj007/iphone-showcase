@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 
 /**
- * NormalCarouselCameraSection Component
+ * NormalCarouselNewLookSection Component
  * --------------------------------------------------
  * A responsive, smooth-scrolling carousel showcasing iOS 26 features.
  *
@@ -45,7 +45,7 @@ const slides = [
   },
 ];
 
-export default function NormalCarouselCameraSection() {
+export default function NormalCarouselNewLookSection() {
   /** 
    * The index of the currently active slide.
    * Used to calculate horizontal translation in the slider.

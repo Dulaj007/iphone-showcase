@@ -84,9 +84,6 @@ export default function PowerSection() {
     },
   };
 
-  // Simple fade transition for other elements
-  const fadeTransition = { duration: 1.8, ease: [0.45, 0, 0.55, 1] };
-
   return (
     <section
       ref={sectionRef}

@@ -253,7 +253,7 @@ function renderFeatureText(feature: Feature) {
  * - Uses Framer Motion (AnimatePresence + motion.div)
  *   to smoothly fade feature cards during model changes.
  */
-export default function UpgradeSection() {
+export default function WorthUpgradeSection() {
   // Selected iPhone model key from dropdown
   const [selectedModel, setSelectedModel] = useState("iphone-13");
 

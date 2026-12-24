@@ -8,12 +8,12 @@ import { useEffect, useState } from "react";
  * A global light/dark theme manager that:
  *  - Syncs the theme with <html data-theme="...">.
  *  - Detects the user's OS color preference on first load.
- *  - Stores the active theme inside the HTML dataset.
+ *  - Stores the active theme inside the HTML dataset. It is not saved
+ *    anywhere else, so a page reload goes back to the OS preference.
  *  - Provides a toggleTheme() function with smooth transitions.
  *
  * This hook ensures:
  *  - React UI and global CSS remain in sync.
- *  - The theme persists across page reloads.
  *  - A polished fade animation on theme change.
  * --------------------------------------------------------------
  */
@@ -30,11 +30,12 @@ export default function useTheme() {
    * Initial Theme Setup
    * ----------------------------------------------------------
    * Runs once on mount:
-   *  - Checks if <html data-theme> already has a saved value.
+   *  - Checks if <html data-theme> already has a value.
    *  - If not, detects the user's OS preference (prefers-color-scheme).
    *  - Sets both React state and <html data-theme="...">.
    *
-   * This ensures the theme is correctly applied before the UI renders.
+   * Effects run after the first paint, so the page can briefly show the
+   * default theme. The splash screen covers this.
    */
   useEffect(() => {
     const html = document.documentElement;
