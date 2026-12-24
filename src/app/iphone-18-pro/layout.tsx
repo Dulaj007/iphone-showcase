@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { Geist } from "next/font/google";
+import type { CSSProperties } from "react";
 
-const font = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-ip18", display: "swap" });
+const font = Geist({ subsets: ["latin"], variable: "--font-ip18", display: "swap" });
 
 const title = "iPhone 18 Pro in 3D";
 const description =
-  "Open the six-blade aperture, take the A20 Pro apart and recolour the page with every finish.";
+  "Watch the camera come apart, open its aperture, zoom across a valley and drop the phone into water.";
 
 export const metadata: Metadata = {
   title,
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title, description },
 };
 
-/** Layout of the iPhone 18 Pro design. Only adds its typeface. */
+// Height of the design switch at the bottom right, so that nothing of the page ends up under it
+const corner = { "--ip18-corner": "52px" } as CSSProperties;
+
+/** Layout of the iPhone 18 Pro design. Adds its typeface and the space for the switch. */
 export default function Iphone18Layout({ children }: { children: React.ReactNode }) {
-  return <div className={font.variable}>{children}</div>;
+  return <div className={font.variable} style={corner}>{children}</div>;
 }
