@@ -6,7 +6,7 @@ const font = Geist({ subsets: ["latin"], variable: "--font-ip18", display: "swap
 
 const title = "iPhone 18 Pro in 3D";
 const description =
-  "Watch the camera come apart, open its aperture, zoom across a valley and drop the phone into water.";
+  "Watch the camera come apart, open its aperture, zoom across a valley and turn the phone while it charges.";
 
 export const metadata: Metadata = {
   title,

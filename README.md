@@ -185,7 +185,7 @@ The navbar is interactive and adapts to scrolling and user interaction.
 - `/` shows the iPhone 17 Pro design, `/iphone-18-pro` shows the iPhone 18 Pro design.
 - The switch at the bottom right of every page moves between them.
 - The code of the new design is in `src/components/iphone18` and comes from [iphone-18-pro-showcase](https://github.com/Dulaj007/iphone-18-pro-showcase).
-- Its films (camera, chip and water) are in `public/media`. The scripts that render them are in the other repository.
+- Its films (camera and chip) are in `public/media`. The scripts that render them are in the other repository.
 - The 3D phone is adapted from [Phone 17 Pro Max](https://sketchfab.com/3d-models/phone-17-pro-max-66809964eff043a39d553c3795995008) by Ranguel, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - The zoom photo is a part of the [Berchtesgaden Hi-Res Panorama](https://commons.wikimedia.org/wiki/File:Berchtesgaden_Hi-Res_Panorama_(27453090906).jpg) by Bernd Thaller, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Chess set, wood and skyline come from [Poly Haven](https://polyhaven.com), CC0.
 
