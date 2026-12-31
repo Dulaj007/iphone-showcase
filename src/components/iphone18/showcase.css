@@ -284,6 +284,11 @@
 .ip18-specs thead th { font-size: clamp(18px, 2.1vw, 32px); font-weight: 600; letter-spacing: -0.04em; }
 .ip18-specs tbody th { width: 26%; color: var(--soft); }
 .ip18-footer { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 56px; padding: 40px var(--gutter) 110px; background: var(--bg); color: var(--soft); font-size: 14px; }
+.ip18-by { grid-column: 1 / -1; margin-top: 28px; font-size: clamp(20px, 1.7vw, 28px); letter-spacing: -0.02em; }
+/* The line below the name runs out to the right and comes back in from the left */
+.ip18-footer .ip18-by a { padding-bottom: 3px; color: var(--ink); font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; }
+.ip18-footer .ip18-by a:hover { animation: ip18-by 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+@keyframes ip18-by { 0% { background-position: 100% 100%; background-size: 100% 1.5px; } 45% { background-position: 100% 100%; background-size: 0 1.5px; } 46% { background-position: 0 100%; background-size: 0 1.5px; } 100% { background-position: 0 100%; background-size: 100% 1.5px; } }
 
 /* ---------- Phones and narrow windows: picture on top, text below ---------- */
 @media (max-aspect-ratio: 95/100), (max-width: 760px) {
