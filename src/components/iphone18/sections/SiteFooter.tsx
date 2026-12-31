@@ -19,7 +19,7 @@ export default function SiteFooter() {
         skyline: <a href="https://polyhaven.com/">Poly Haven</a>, CC0.
       </p>
       <p className="ip18-by">
-        Developed by <a href="https://portfolio-2027-lime-phi.vercel.app">Yasitha Dulaj</a>
+        Developed by <a href="https://ydulaj.com">Yasitha Dulaj</a>
       </p>
     </footer>
   );
