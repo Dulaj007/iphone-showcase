@@ -2,7 +2,7 @@ export default function SiteFooter() {
   return (
     <footer className="ip18-footer">
       <p>
-        An independent design study by Dulaj. Not made by or connected to Apple. iPhone, A20 Pro and Dynamic Island are
+        An independent design study. Not made by or connected to Apple. iPhone, A20 Pro and Dynamic Island are
         trademarks of Apple Inc. Facts and prices come from the{" "}
         <a href="https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/">Apple Newsroom</a>{" "}
         and the <a href="https://www.apple.com/iphone-18-pro/specs/">spec page</a>.
@@ -17,6 +17,9 @@ export default function SiteFooter() {
         </a>{" "}
         by Bernd Thaller, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped. Chess set and
         skyline: <a href="https://polyhaven.com/">Poly Haven</a>, CC0.
+      </p>
+      <p className="ip18-by">
+        Developed by <a href="https://portfolio-2027-lime-phi.vercel.app">Yasitha Dulaj</a>
       </p>
     </footer>
   );
